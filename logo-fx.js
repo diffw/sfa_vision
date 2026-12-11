@@ -247,6 +247,14 @@
       // stops instead of being re-kicked by every automatic change.
       pSettle();
     }
+    if (pLive && PS && !PARTICLE_SWITCH) {
+      // Particles are showing (the pointer is over the logo): let them settle
+      // for a moment, then hand back to the vector logo and change the typeface
+      // with the coloured flash, as at any other time (pStep does the hand-over).
+      if (!pSwitchAt) pSwitchAt = performance.now();
+      pKick();
+      return;
+    }
     if (pLive && PS) {
       // particles are showing: blow them into the next typeface
       tfT0 = null;
@@ -258,6 +266,12 @@
       pMorph(next, l.x, l.y, 5 + hold * 12);
       return;
     }
+    tfFlash(next);
+  }
+
+  // The coloured flash: letters fade over, one by one, to the next typeface.
+  function tfFlash(next) {
+    pSwitchAt = 0;
     tfT0 = reduced ? null : performance.now();
     st.tfFrom = st.tfCur; st.tfCur = next; st.tfT = reduced ? -1 : 0;
     renderType();
@@ -316,12 +330,13 @@
 
   // ---------------------------------------------------------------- particle body
   var pLive = false, PS = null, pRaf = 0, pPrev = null, pSpeed = 0, pDown = false, pDownT = 0, pLastHold = 0;
+  // The pointer still scatters the logo into particles, but the typeface no
+  // longer changes as a particle burst: it always uses the coloured flash.
+  // Set to true to bring the particle burst back as it was.
+  var PARTICLE_SWITCH = false;
+  var pSwitchAt = 0; // when a typeface change began waiting for the particles to settle
 
-  // Paused for now: the pointer no longer turns the logo into particles, so the
-  // typeface always changes with the coloured flash. Set to true to bring the
-  // particles back as they were.
-  var PARTICLES = false;
-  function pOn() { return PARTICLES && !reduced; }
+  function pOn() { return !reduced; }
 
   function paths2d() {
     if (!FX_PATH2D) FX_PATH2D = FX_P.map(function (d) { return new Path2D(d); });
@@ -439,6 +454,7 @@
     var near = pNear(g, 40);
     if (!pLive) {
       if (!near) { pPrev = null; return; }
+      if (tfT0 != null) { pPrev = null; return; } // the coloured flash is playing
       if (!PS || PS.font !== st.tfCur || Math.abs(PS.W - (g.w + 150)) > 1) {
         if (!pBuild(st.tfCur, false)) return;
       }
@@ -501,6 +517,11 @@
         var sz2 = vv > 0.4 ? sz * Math.max(0.55, 1 - vv * 0.06) : sz;
         ctx.fillRect(S.x[i] - sz2 / 2, S.y[i] - sz2 / 2, sz2, sz2);
       }
+    }
+    if (pSwitchAt && (motion < 1 || performance.now() - pSwitchAt > 700)) {
+      pSettle();
+      tfFlash((st.tfCur + 1) % TF.length);
+      return;
     }
     if (!near && motion < 0.25) {
       for (i = 0; i < S.n; i++) { S.x[i] = S.hx[i]; S.y[i] = S.hy[i]; S.vx[i] = 0; S.vy[i] = 0; }
