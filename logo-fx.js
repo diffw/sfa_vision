@@ -33,7 +33,19 @@
   FX_P.push(pupil.getAttribute('d'));
   var FX_PATH2D = null; // built lazily (canvas only)
 
-  var INK = '#000000';
+  // The logo's ink follows the light/dark theme (the --logo colour in styles.css).
+  // The SVG just uses currentColor; the particle canvas needs the colour itself,
+  // read again whenever the theme changes (i18n.js sends 'sfa:theme').
+  var INK = 'currentColor';
+  var canvasInk = '#000000';
+  function readInk() {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--logo').trim();
+      if (v) canvasInk = v;
+    } catch (e) {}
+  }
+  readInk();
+  document.addEventListener('sfa:theme', readInk);
   var FX_RED = '#A3271F';
   var INTERVAL_S = 2;
   var TF_TEXT = 'SFA.Vision';
@@ -305,7 +317,11 @@
   // ---------------------------------------------------------------- particle body
   var pLive = false, PS = null, pRaf = 0, pPrev = null, pSpeed = 0, pDown = false, pDownT = 0, pLastHold = 0;
 
-  function pOn() { return !reduced; }
+  // Paused for now: the pointer no longer turns the logo into particles, so the
+  // typeface always changes with the coloured flash. Set to true to bring the
+  // particles back as they were.
+  var PARTICLES = false;
+  function pOn() { return PARTICLES && !reduced; }
 
   function paths2d() {
     if (!FX_PATH2D) FX_PATH2D = FX_P.map(function (d) { return new Path2D(d); });
@@ -467,7 +483,7 @@
     ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
     ctx.clearRect(0, 0, S.W, S.H);
     var kk = (S.W - 150) / 155;
-    ctx.save(); ctx.translate(S.PAD, S.PAD); pDraw(ctx, kk, S.font, INK); ctx.restore();
+    ctx.save(); ctx.translate(S.PAD, S.PAD); pDraw(ctx, kk, S.font, canvasInk); ctx.restore();
     var sz = S.step + 0.7, hs = S.step + 1.3;
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#000';
@@ -478,7 +494,7 @@
     }
     ctx.globalCompositeOperation = 'source-over';
     for (var pass = 0; pass < 2; pass++) {
-      ctx.fillStyle = pass ? FX_RED : INK;
+      ctx.fillStyle = pass ? FX_RED : canvasInk;
       for (i = 0; i < S.n; i++) {
         if (!S.mv[i] || S.col[i] !== pass) continue;
         var vv = Math.abs(S.vx[i]) + Math.abs(S.vy[i]);
@@ -584,7 +600,11 @@
     var dock = { on: false, left: 0, w: 900 }, sRaf = 0;
     var applyDock = function () {
       if (dock.on) {
-        var w = dock.w || 900, sc = 220 / w;
+        // 220px wide, or a little less on the narrowest phones so it clears
+        // the bar's two buttons (84px) on the right
+        var w = dock.w || 900;
+        var tw = Math.min(220, Math.max(140, (window.innerWidth || 0) - dock.left * 2 - 96));
+        var sc = tw / w;
         wrap.style.setProperty('--dock-top', Math.round(32 - w * 16 / 155 * sc / 2) + 'px');
         wrap.style.setProperty('--dock-left', dock.left + 'px');
         wrap.style.setProperty('--dock-w', w + 'px');

@@ -1,12 +1,66 @@
 /* SFA.Vision — Home (from the "SFA.Vision 官网" design canvas, Main artboard) */
 
+/* ---------- colours: light, and dark (by choice, or following the system) ---------- */
+
 :root {
+  color-scheme: light;
   --bg: #f8f8f8;
+  --fg: #111111;
   --card: #ffffff;
-  --text: #111111;
   --line: #e6e6e6;
+  --line-strong: #cfcfcf;
+  --hover: #efefef;
+  --muted: #6b6b6b;
+  --menu: #ffffff;
+  --menu-line: #ececec;
+  --bar: rgba(248, 248, 248, 0.86);
+  --bar-line: rgba(0, 0, 0, 0.06);
+  --ring: rgba(0, 0, 0, 0.05);
+  --glow: rgba(20, 20, 20, 0.05);
+  --logo: #000000;
+  --underline: rgba(17, 17, 17, 0.35);
   --max-width: 900px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0f10;
+  --fg: #ededed;
+  --card: #1a1a1c;
+  --line: #34343a;
+  --line-strong: #55555c;
+  --hover: #26262a;
+  --muted: #a0a0a6;
+  --menu: #1e1e21;
+  --menu-line: #2e2e33;
+  --bar: rgba(15, 15, 16, 0.82);
+  --bar-line: rgba(255, 255, 255, 0.07);
+  --ring: rgba(255, 255, 255, 0.08);
+  --glow: rgba(0, 0, 0, 0.5);
+  --logo: #ededed;
+  --underline: rgba(237, 237, 237, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f0f10;
+    --fg: #ededed;
+    --card: #1a1a1c;
+    --line: #34343a;
+    --line-strong: #55555c;
+    --hover: #26262a;
+    --muted: #a0a0a6;
+    --menu: #1e1e21;
+    --menu-line: #2e2e33;
+    --bar: rgba(15, 15, 16, 0.82);
+    --bar-line: rgba(255, 255, 255, 0.07);
+    --ring: rgba(255, 255, 255, 0.08);
+    --glow: rgba(0, 0, 0, 0.5);
+    --logo: #ededed;
+    --underline: rgba(237, 237, 237, 0.35);
+  }
 }
 
 * {
@@ -16,17 +70,18 @@
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
+  color: var(--fg);
   font-family: Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
 a {
-  color: #111111;
+  color: var(--fg);
 }
 
 a:hover {
-  color: #000000;
+  color: var(--fg);
 }
 
 img {
@@ -99,12 +154,12 @@ img {
   right: 0;
   height: 64px;
   z-index: 19;
-  background: rgba(248, 248, 248, 0.86);
+  background: var(--bar);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--bar-line);
   transform: translateY(-100%);
-  transition: transform 0.35s var(--ease-out);
+  transition: transform 0.35s var(--ease-out), background-color 0.4s ease;
   pointer-events: none;
 }
 
@@ -112,76 +167,93 @@ img {
   transform: translateY(0);
 }
 
-/* Holds the bar's language menu, lined up with the right edge of the page column. */
+/* Holds the bar's two buttons, lined up with the right edge of the page column. */
 .topbar-inner {
   max-width: calc(var(--max-width) + 48px);
   height: 100%;
   margin: 0 auto;
-  padding: 0 12px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
 
-.topbar .lang {
+.topbar .prefs {
   pointer-events: auto;
 }
 
-/* While the bar is tucked away its menu can't be reached by keyboard or screen reader. */
-.topbar:not(.is-on) .lang {
+/* While the bar is tucked away its menus can't be reached by keyboard or screen reader. */
+.topbar:not(.is-on) .prefs {
   visibility: hidden;
   transition: visibility 0s 0.35s;
 }
 
-/* ---------- language menu (two of them: above the logo, and in the bar) ---------- */
+/* ---------- language and theme (two pairs: above the logo, and in the bar) ---------- */
 
-.lang {
-  position: relative;
+.prefs {
   display: none;
+  align-items: center;
+  gap: 4px;
 }
 
-.js .lang {
-  display: block;
+.js .prefs {
+  display: flex;
 }
 
-.lang-top {
+.prefs-top {
   position: absolute;
-  top: -139px;
-  right: -12px;
+  top: -136px;
+  right: 0;
   z-index: 30;
 }
 
-.lang-btn {
+.pref {
+  position: relative;
+}
+
+.pref-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  color: #111111;
-  font: inherit;
-  font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
+  color: var(--fg);
   cursor: pointer;
   transition: background-color 160ms ease;
 }
 
-.lang-btn:hover,
-.lang-btn[aria-expanded="true"] {
-  background: #efefef;
+.pref-btn:hover,
+.pref-btn[aria-expanded="true"] {
+  background: var(--hover);
 }
 
-.lang-btn:focus-visible {
-  outline: 2px solid #111111;
+.pref-btn:focus-visible {
+  outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
 
-.lang-menu {
+.pref-btn svg {
+  display: block;
+}
+
+/* The theme button shows the current choice: sun, moon, or screen for "follow the system". */
+.theme-ico {
+  display: none;
+}
+
+[data-theme-choice="light"] .ti-light,
+[data-theme-choice="dark"] .ti-dark,
+[data-theme-choice="system"] .ti-system {
+  display: inline-flex;
+}
+
+.pref-menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -190,17 +262,21 @@ img {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #ffffff;
-  border: 1px solid #ececec;
+  background: var(--menu);
+  border: 1px solid var(--menu-line);
   border-radius: 14px;
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.35);
 }
 
-.lang-menu[hidden] {
+.pref-menu-theme {
+  min-width: 188px;
+}
+
+.pref-menu[hidden] {
   display: none;
 }
 
-.lang-item {
+.pref-item {
   appearance: none;
   display: flex;
   align-items: center;
@@ -213,7 +289,7 @@ img {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #111111;
+  color: var(--fg);
   font: inherit;
   font-size: 15px;
   line-height: 20px;
@@ -222,18 +298,29 @@ img {
   cursor: pointer;
 }
 
-.lang-item:hover,
-.lang-item:focus-visible {
-  background: #f3f3f3;
+.pref-item:hover,
+.pref-item:focus-visible {
+  background: var(--hover);
   outline: none;
 }
 
-.lang-item[aria-current="true"] {
+.pref-item[aria-current="true"] {
   font-weight: 600;
 }
 
-.lang-item[aria-current="true"]::after {
+.pref-item[aria-current="true"]::after {
   content: "\2713";
+}
+
+.pref-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pref-item-label svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 /* Until the words for the chosen language are in, keep the page from flashing English. */
@@ -246,22 +333,22 @@ img {
    which also keeps Japanese and Chinese characters in their local shapes. */
 
 html:lang(zh-Hans) body,
-.lang-item:lang(zh-Hans) {
+.pref-item:lang(zh-Hans) {
   font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
 }
 
 html:lang(zh-Hant) body,
-.lang-item:lang(zh-Hant) {
+.pref-item:lang(zh-Hant) {
   font-family: Inter, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
 }
 
 html:lang(ja) body,
-.lang-item:lang(ja) {
+.pref-item:lang(ja) {
   font-family: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif;
 }
 
 html:lang(ko) body,
-.lang-item:lang(ko) {
+.pref-item:lang(ko) {
   font-family: Inter, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
 }
 
@@ -280,7 +367,8 @@ html:lang(ja) body {
   position: relative;
   width: 100%;
   line-height: 0;
-  color: #111111;
+  color: var(--logo);
+  transition: color 0.4s ease;
 }
 
 .logofx-svg {
@@ -313,7 +401,7 @@ html:lang(ja) body {
 }
 
 .logofx-btn:focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid var(--fg);
   outline-offset: 4px;
 }
 
@@ -335,7 +423,7 @@ html:lang(ja) body {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(17, 17, 17, 0.35);
+  text-decoration-color: var(--underline);
   transition: text-decoration-color 160ms ease;
 }
 
@@ -354,15 +442,28 @@ html:lang(ja) body {
 }
 
 .product {
+  position: relative;
+  padding: 0 82px 0 48px;
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 48px;
+  box-shadow: 0 0 0 1px transparent, 0 0 0 transparent;
+  transition:
+    margin 0.6s var(--ease-out),
+    padding 0.6s var(--ease-out),
+    border-radius 0.6s var(--ease-out),
+    box-shadow 0.6s var(--ease-out),
+    background-color 0.4s ease;
+}
+
+.product-inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 32px;
   min-height: 450px;
-  padding: 0 82px 0 48px;
-  overflow: hidden;
-  background: var(--card);
-  border-radius: 48px;
+  transform-origin: 50% 50%;
+  transition: transform 0.6s var(--ease-out);
 }
 
 .product-copy {
@@ -420,24 +521,24 @@ html:lang(ja) body {
   padding: 0 24px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
-  color: #111111;
+  color: var(--fg);
   font-size: 18px;
   text-decoration: none;
-  transition: background-color 160ms ease;
+  transition: border-color 0.4s ease, background-color 0.2s ease;
 }
 
 .btn:hover {
-  background: #f4f4f4;
+  background: var(--hover);
 }
 
 .btn:focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
 
 /* Not released yet: same pill, but quiet and not clickable. */
 .btn-soon {
-  color: #6b6b6b;
+  color: var(--muted);
   cursor: default;
 }
 
@@ -450,6 +551,42 @@ html:lang(ja) body {
   height: 395px;
   margin-top: 55px;
   align-self: flex-end;
+  /* the phone's own outline cuts away the square corners, so the card colour
+     (light or dark) shows round the phone */
+  -webkit-mask-image: url("assets/phone-mask.png");
+  mask-image: url("assets/phone-mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: margin 0.6s var(--ease-out);
+}
+
+/* Hover (or keyboard focus inside): the card grows 24px all round while its
+   contents stay put, then the contents swell 3% and the phone settles onto the
+   new bottom edge. Only where there is a pointer that hovers, at full width. */
+@media (hover: hover) and (min-width: 721px) {
+  .product:hover,
+  .product:focus-within {
+    margin: -24px;
+    padding: 24px 106px 24px 72px;
+    border-radius: 62px;
+    box-shadow: 0 0 0 1px var(--ring), 0 0 40px var(--glow);
+  }
+
+  .product:hover .product-inner,
+  .product:focus-within .product-inner {
+    transform: scale(1.03);
+  }
+
+  .product:hover .product-shot,
+  .product:focus-within .product-shot {
+    margin-bottom: -17px;
+  }
+
+  .product:hover .btn {
+    border-color: var(--line-strong);
+  }
 }
 
 /* ---------- footer ---------- */
@@ -467,12 +604,12 @@ html:lang(ja) body {
     padding: 96px 20px 80px;
   }
 
-  .lang-top {
-    top: -76px;
+  .prefs-top {
+    top: -74px;
   }
 
   .topbar-inner {
-    padding: 0 8px;
+    padding: 0 20px;
   }
 
   .hero {
@@ -491,6 +628,9 @@ html:lang(ja) body {
   .product {
     padding: 0 28px;
     border-radius: 32px;
+  }
+
+  .product-inner {
     min-height: 0;
     gap: 0;
   }
@@ -530,23 +670,25 @@ html:lang(ja) body {
   }
 }
 
-/* On the narrowest phones the bar's menu shows just the globe, so it clears the docked logo.
-   (Screen readers still hear the language: the button's label carries it.) */
-@media (max-width: 389px) {
-  .lang-bar .lang-cur {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .logo-wrap.is-compact {
     animation: none;
   }
 
+  body,
   .topbar,
   .btn,
   .intro-link,
-  .lang-btn {
+  .pref-btn,
+  .logofx,
+  .product,
+  .product-inner,
+  .product-shot {
     transition: none;
+  }
+
+  .product:hover .product-inner,
+  .product:focus-within .product-inner {
+    transform: none;
   }
 }

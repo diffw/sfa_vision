@@ -3,8 +3,11 @@
  * The page is written in English. The language to show is picked in <head>
  * before the page draws (a ?lang= link, then the visitor's last choice, then
  * the browser's languages) and written to <html lang>. This file swaps in the
- * words for that language and runs the two language menus: one above the logo,
- * one in the bar that slides down once the logo has scrolled away.
+ * words for that language and runs the menus: a language menu and a light/dark
+ * menu, each shown twice (above the logo, and in the bar that slides down once
+ * the logo has scrolled away). The light/dark choice, like the language, is
+ * first picked in <head>; it is kept as data-theme on <html>, which styles.css
+ * reads (no data-theme: follow the system).
  *
  * Elements marked data-i18n take their text from the table below; data-i18n-alt
  * sets an image's alt text, data-i18n-aria a label read out by screen readers.
@@ -26,7 +29,7 @@
     { code: 'it', name: 'Italiano' }
   ];
 
-  // Intro lines come from the design canvas. Bible Tracker and MyBoaty subtitles
+  // Intro lines and the Light / Dark / System words come from the design canvas. Bible Tracker and MyBoaty subtitles
   // are each app's App Store subtitle in that language.
   var T = {
     'zh-Hans': {
@@ -50,7 +53,11 @@
       'mb.btn': '了解 MyBoaty',
       'mb.icon': 'MyBoaty 应用图标',
       'mb.shot': 'iPhone 上的 MyBoaty',
-      'soon': '即将推出…'
+      'soon': '即将推出…',
+      'theme': '主题',
+      'light': '浅色',
+      'dark': '深色',
+      'system': '跟随系统'
     },
     'zh-Hant': {
       'lang': '語言',
@@ -73,7 +80,11 @@
       'mb.btn': '了解 MyBoaty',
       'mb.icon': 'MyBoaty App 圖示',
       'mb.shot': 'iPhone 上的 MyBoaty',
-      'soon': '即將推出…'
+      'soon': '即將推出…',
+      'theme': '主題',
+      'light': '淺色',
+      'dark': '深色',
+      'system': '跟隨系統'
     },
     'ja': {
       'lang': '言語',
@@ -96,7 +107,11 @@
       'mb.btn': 'MyBoaty を見る',
       'mb.icon': 'MyBoaty のアプリアイコン',
       'mb.shot': 'iPhone の MyBoaty',
-      'soon': '近日公開…'
+      'soon': '近日公開…',
+      'theme': 'テーマ',
+      'light': 'ライト',
+      'dark': 'ダーク',
+      'system': 'システムに合わせる'
     },
     'ko': {
       'lang': '언어',
@@ -119,7 +134,11 @@
       'mb.btn': 'MyBoaty 살펴보기',
       'mb.icon': 'MyBoaty 앱 아이콘',
       'mb.shot': 'iPhone 속 MyBoaty',
-      'soon': '출시 예정…'
+      'soon': '출시 예정…',
+      'theme': '테마',
+      'light': '라이트',
+      'dark': '다크',
+      'system': '시스템 설정'
     },
     'de': {
       'lang': 'Sprache',
@@ -142,7 +161,11 @@
       'mb.btn': 'MyBoaty entdecken',
       'mb.icon': 'App-Symbol von MyBoaty',
       'mb.shot': 'MyBoaty auf dem iPhone',
-      'soon': 'Bald verfügbar…'
+      'soon': 'Bald verfügbar…',
+      'theme': 'Design',
+      'light': 'Hell',
+      'dark': 'Dunkel',
+      'system': 'System'
     },
     'fr': {
       'lang': 'Langue',
@@ -165,7 +188,11 @@
       'mb.btn': 'Découvrir MyBoaty',
       'mb.icon': 'Icône de l’app MyBoaty',
       'mb.shot': 'MyBoaty sur iPhone',
-      'soon': 'Bientôt disponible…'
+      'soon': 'Bientôt disponible…',
+      'theme': 'Thème',
+      'light': 'Clair',
+      'dark': 'Sombre',
+      'system': 'Système'
     },
     'es': {
       'lang': 'Idioma',
@@ -188,7 +215,11 @@
       'mb.btn': 'Explorar MyBoaty',
       'mb.icon': 'Icono de la app MyBoaty',
       'mb.shot': 'MyBoaty en iPhone',
-      'soon': 'Próximamente…'
+      'soon': 'Próximamente…',
+      'theme': 'Tema',
+      'light': 'Claro',
+      'dark': 'Oscuro',
+      'system': 'Sistema'
     },
     'it': {
       'lang': 'Lingua',
@@ -211,7 +242,11 @@
       'mb.btn': 'Scopri MyBoaty',
       'mb.icon': 'Icona dell’app MyBoaty',
       'mb.shot': 'MyBoaty su iPhone',
-      'soon': 'Prossimamente…'
+      'soon': 'Prossimamente…',
+      'theme': 'Tema',
+      'light': 'Chiaro',
+      'dark': 'Scuro',
+      'system': 'Sistema'
     }
   };
 
@@ -224,7 +259,7 @@
   function tidy(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
   // English, read once from the page before anything is changed.
-  var EN = { 'lang': 'Language' };
+  var EN = { 'lang': 'Language', 'theme': 'Theme', 'light': 'Light', 'dark': 'Dark', 'system': 'System' };
   each('[data-i18n]', function (el) { EN[el.getAttribute('data-i18n')] = tidy(el.textContent); });
   each('[data-i18n-alt]', function (el) { EN[el.getAttribute('data-i18n-alt')] = el.getAttribute('alt') || ''; });
   each('[data-i18n-aria]', function (el) { EN[el.getAttribute('data-i18n-aria')] = el.getAttribute('aria-label') || ''; });
@@ -235,25 +270,57 @@
   }
 
   // ------------------------------------------------------------ menus
+  var THEME_KEY = 'sfa-theme';
+  var THEMES = ['light', 'dark', 'system'];
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function themeNow() {
+    var t = root.getAttribute('data-theme-choice');
+    return THEMES.indexOf(t) >= 0 ? t : 'system';
+  }
+
   var menus = [];
-  each('[data-lang-switch]', function (box) {
-    var btn = box.querySelector('.lang-btn');
-    var cur = box.querySelector('.lang-cur');
-    var list = box.querySelector('.lang-menu');
+  each('[data-menu]', function (box) {
+    var kind = box.getAttribute('data-menu') === 'theme' ? 'theme' : 'lang';
+    var btn = box.querySelector('.pref-btn');
+    var list = box.querySelector('.pref-menu');
     if (!btn || !list) return;
-    var items = LANGS.map(function (l) {
+    var opts = kind === 'theme' ? THEMES : codes;
+    var m = { kind: kind, box: box, btn: btn, list: list, opts: opts, items: [], texts: [] };
+    opts.forEach(function (code) {
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'lang-item';
-      b.lang = l.code;
-      b.textContent = l.name;
-      b.addEventListener('click', function () { choose(l.code, m); });
+      b.className = 'pref-item';
+      if (kind === 'lang') {
+        b.lang = code;
+        b.textContent = nameOf[code];
+      } else {
+        // the same sun / moon / screen drawing as on the button, a little smaller
+        var label = document.createElement('span');
+        label.className = 'pref-item-label';
+        var ico = btn.querySelector('.ti-' + code + ' svg');
+        if (ico) {
+          ico = ico.cloneNode(true);
+          ico.setAttribute('width', '16');
+          ico.setAttribute('height', '16');
+          label.appendChild(ico);
+        }
+        var text = document.createElement('span');
+        label.appendChild(text);
+        b.appendChild(label);
+        m.texts.push(text);
+      }
+      b.addEventListener('click', function (e) {
+        // Picked with the keyboard (Enter/Space, so no pointer): focus goes back to
+        // the button. Picked with a tap or click: no focus ring left behind.
+        var byKey = e.detail === 0;
+        if (kind === 'theme') chooseTheme(code, m, byKey); else chooseLang(code, m, byKey);
+      });
       li.appendChild(b);
       list.appendChild(li);
-      return b;
+      m.items.push(b);
     });
-    var m = { box: box, btn: btn, cur: cur, list: list, items: items };
+    var items = m.items;
     btn.addEventListener('click', function () { m.list.hidden ? open(m, false) : close(m, false); });
     btn.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(m, true); }
@@ -271,14 +338,13 @@
     menus.push(m);
   });
 
+  function current(m) { return m.kind === 'theme' ? themeNow() : root.lang; }
+
   function open(m, focusItem) {
     menus.forEach(function (o) { if (o !== m) close(o, false); });
     m.list.hidden = false;
     m.btn.setAttribute('aria-expanded', 'true');
-    if (focusItem) {
-      var at = codes.indexOf(root.lang);
-      (m.items[at] || m.items[0]).focus();
-    }
+    if (focusItem) (m.items[m.opts.indexOf(current(m))] || m.items[0]).focus();
   }
 
   function close(m, refocus) {
@@ -295,12 +361,25 @@
     if (e.key !== 'Escape') return;
     menus.forEach(function (m) { if (!m.list.hidden) close(m, m.box.contains(document.activeElement)); });
   });
-  // The bar's menu goes away with the bar when the page scrolls back to the top.
+  // The bar's menus go away with the bar when the page scrolls back to the top.
   var bar = document.querySelector('.topbar');
   window.addEventListener('scroll', function () {
     if (!bar || bar.classList.contains('is-on')) return;
     menus.forEach(function (m) { if (bar.contains(m.box)) close(m, false); });
   }, { passive: true });
+
+  // Labels, the ticked item and what screen readers hear, in the page's language.
+  function label() {
+    var lang = root.lang, th = themeNow();
+    menus.forEach(function (m) {
+      var word0 = word(lang, m.kind), now = current(m);
+      var name = m.kind === 'theme' ? word(lang, th) : nameOf[lang];
+      m.btn.setAttribute('aria-label', word0 + ': ' + name);
+      m.list.setAttribute('aria-label', word0);
+      m.texts.forEach(function (t, i) { t.textContent = word(lang, m.opts[i]); });
+      m.items.forEach(function (b, i) { b.setAttribute('aria-current', m.opts[i] === now ? 'true' : 'false'); });
+    });
+  }
 
   // ------------------------------------------------------------ apply
   function apply(lang) {
@@ -309,16 +388,23 @@
     each('[data-i18n]', function (el) { el.textContent = word(lang, el.getAttribute('data-i18n')); });
     each('[data-i18n-alt]', function (el) { el.setAttribute('alt', word(lang, el.getAttribute('data-i18n-alt'))); });
     each('[data-i18n-aria]', function (el) { el.setAttribute('aria-label', word(lang, el.getAttribute('data-i18n-aria'))); });
-    menus.forEach(function (m) {
-      if (m.cur) m.cur.textContent = nameOf[lang];
-      m.btn.setAttribute('aria-label', word(lang, 'lang') + ': ' + nameOf[lang]);
-      m.list.setAttribute('aria-label', word(lang, 'lang'));
-      m.items.forEach(function (b, i) { b.setAttribute('aria-current', codes[i] === lang ? 'true' : 'false'); });
-    });
+    label();
     root.classList.remove('i18n-wait');
   }
 
-  function choose(lang, m) {
+  function applyTheme(t) {
+    if (THEMES.indexOf(t) < 0) t = 'system';
+    root.setAttribute('data-theme-choice', t);
+    if (t === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    var dark = t === 'dark' || (t === 'system' && !!(mq && mq.matches));
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0F0F10' : '#F8F8F8');
+    label();
+    // the logo's particle canvas picks up the new ink from this
+    try { document.dispatchEvent(new CustomEvent('sfa:theme')); } catch (e) {}
+  }
+
+  function chooseLang(lang, m, byKey) {
     try { window.localStorage.setItem(KEY, lang); } catch (e) {}
     // A ?lang= link only sets the first view; after a choice, drop it from the address.
     try {
@@ -326,8 +412,23 @@
       if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); }
     } catch (e) {}
     apply(lang);
-    close(m, true);
+    close(m, byKey);
   }
 
+  function chooseTheme(t, m, byKey) {
+    try { window.localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    applyTheme(t);
+    close(m, byKey);
+  }
+
+  // Following the system: when the system switches, so does the page (styles.css
+  // does that by itself; this keeps the address-bar tint and the logo in step).
+  if (mq) {
+    var onSystem = function () { if (themeNow() === 'system') applyTheme('system'); };
+    if (mq.addEventListener) mq.addEventListener('change', onSystem);
+    else if (mq.addListener) mq.addListener(onSystem);
+  }
+
+  applyTheme(themeNow());
   apply(root.lang);
 })();

@@ -7,6 +7,7 @@
       // Pick the page language before anything draws: a ?lang= link first, then the
       // visitor's last choice, then the browser's languages, otherwise English.
       // i18n.js swaps in the words; until it has, other languages stay hidden.
+      // The light/dark choice is set here too, so the page never flashes the wrong one.
       (function (d) {
         var C = ['en', 'zh-Hans', 'zh-Hant', 'ja', 'ko', 'de', 'fr', 'es', 'it'];
         function norm(v) {
@@ -26,6 +27,11 @@
         d.lang = l;
         d.className += ' js' + (l === 'en' ? '' : ' i18n-wait');
         if (l !== 'en') setTimeout(function () { d.classList.remove('i18n-wait'); }, 2500);
+        // Light or dark: the visitor's choice if they made one, otherwise follow the system.
+        var t = null;
+        try { t = localStorage.getItem('sfa-theme'); } catch (e) {}
+        if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t); else t = 'system';
+        d.setAttribute('data-theme-choice', t);
       })(document.documentElement);
     </script>
     <title>See From Afar Vision LLC</title>
@@ -47,24 +53,36 @@
       href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Libre+Baskerville:wght@700&family=Bodoni+Moda:wght@700&family=Zilla+Slab:wght@700&family=Archivo:wght@700&family=Jost:wght@600&family=JetBrains+Mono:wght@700&family=Danfo&family=Gasoek+One&family=Playwrite+MX&family=Monoton&text=SFA.VisionH&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261211d" />
+    <link rel="stylesheet" href="styles.css?v=20261211e" />
   </head>
   <body>
     <div class="topbar">
       <div class="topbar-inner">
-          <div class="lang lang-bar" data-lang-switch>
-            <button type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language: English"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"></circle><path d="M1.5 8h13M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.7 5.2 8S6 12.5 8 14.5"></path></svg><span class="lang-cur">English</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"></path></svg></button>
-            <ul class="lang-menu" role="list" aria-label="Language" hidden></ul>
+        <div class="prefs prefs-bar">
+          <div class="pref" data-menu="lang">
+            <button type="button" class="pref-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language: English"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"></circle><path d="M1.5 8h13M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.7 5.2 8S6 12.5 8 14.5"></path></svg></button>
+            <ul class="pref-menu" role="list" aria-label="Language" hidden></ul>
           </div>
+          <div class="pref" data-menu="theme">
+            <button type="button" class="pref-btn" aria-haspopup="true" aria-expanded="false" aria-label="Theme: System"><span class="theme-ico ti-light"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"></path></svg></span><span class="theme-ico ti-dark"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"></path></svg></span><span class="theme-ico ti-system"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="8.4" rx="1.4"></rect><path d="M6 14h4M8 11.2V14"></path></svg></span></button>
+            <ul class="pref-menu pref-menu-theme" role="list" aria-label="Theme" hidden></ul>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="page">
       <div class="shell">
-          <div class="lang lang-top" data-lang-switch>
-            <button type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language: English"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"></circle><path d="M1.5 8h13M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.7 5.2 8S6 12.5 8 14.5"></path></svg><span class="lang-cur">English</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"></path></svg></button>
-            <ul class="lang-menu" role="list" aria-label="Language" hidden></ul>
+        <div class="prefs prefs-top">
+          <div class="pref" data-menu="lang">
+            <button type="button" class="pref-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language: English"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"></circle><path d="M1.5 8h13M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.7 5.2 8S6 12.5 8 14.5"></path></svg></button>
+            <ul class="pref-menu" role="list" aria-label="Language" hidden></ul>
           </div>
+          <div class="pref" data-menu="theme">
+            <button type="button" class="pref-btn" aria-haspopup="true" aria-expanded="false" aria-label="Theme: System"><span class="theme-ico ti-light"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"></path></svg></span><span class="theme-ico ti-dark"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"></path></svg></span><span class="theme-ico ti-system"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="8.4" rx="1.4"></rect><path d="M6 14h4M8 11.2V14"></path></svg></span></button>
+            <ul class="pref-menu pref-menu-theme" role="list" aria-label="Theme" hidden></ul>
+          </div>
+        </div>
 
         <header class="hero">
           <h1 class="logo-slot">
@@ -77,7 +95,7 @@
                       <path id="fx-pupil" fill="#000000" d="M38.6856 8L37.0384 9.72569C36.2788 10.5216 35.2692 10.96 34.1949 10.96C33.1208 10.96 32.1108 10.5216 31.3514 9.72569L29.7043 8L31.3514 6.27432C32.1108 5.47837 33.1208 5.04004 34.1949 5.04004C35.2692 5.04004 36.2788 5.47837 37.0384 6.27432L38.6856 8Z"></path>
                     </mask>
                   </defs>
-                  <g class="logofx-ink" fill="#000000">
+                  <g class="logofx-ink" fill="currentColor">
                     <path data-letter="0" d="M144.113 15.7579V4.98442H146.941V7.96815L146.41 7.06703C146.777 6.34612 147.302 5.79209 147.985 5.40495C148.668 5.01779 149.446 4.82422 150.319 4.82422C151.129 4.82422 151.85 4.99777 152.482 5.34487C153.128 5.67862 153.634 6.19927 154 6.90682C154.368 7.60103 154.551 8.49548 154.551 9.59018V15.7579H151.59V10.0708C151.59 9.20307 151.407 8.56223 151.04 8.14838C150.686 7.73453 150.18 7.5276 149.522 7.5276C149.054 7.5276 148.63 7.6344 148.25 7.848C147.884 8.04826 147.592 8.36198 147.378 8.78918C147.175 9.21641 147.074 9.76369 147.074 10.4313V15.7579H144.113Z"></path>
                     <path data-letter="1" d="M136.539 15.9181C135.451 15.9181 134.484 15.6778 133.636 15.1972C132.8 14.7166 132.137 14.0625 131.643 13.2347C131.162 12.3937 130.922 11.4392 130.922 10.3712C130.922 9.28983 131.162 8.33528 131.643 7.50758C132.137 6.66652 132.8 6.01237 133.636 5.54512C134.484 5.06452 135.451 4.82422 136.539 4.82422C137.615 4.82422 138.576 5.06452 139.424 5.54512C140.272 6.01237 140.935 6.65985 141.416 7.48755C141.897 8.31525 142.137 9.27649 142.137 10.3712C142.137 11.4392 141.897 12.3937 141.416 13.2347C140.935 14.0625 140.272 14.7166 139.424 15.1972C138.576 15.6778 137.615 15.9181 136.539 15.9181ZM136.539 13.3549C137.033 13.3549 137.476 13.2347 137.867 12.9945C138.26 12.7541 138.57 12.4137 138.797 11.9732C139.026 11.5193 139.139 10.9853 139.139 10.3712C139.139 9.74369 139.026 9.20974 138.797 8.76915C138.57 8.3286 138.26 7.98817 137.867 7.74787C137.476 7.50758 137.033 7.38743 136.539 7.38743C136.046 7.38743 135.603 7.50758 135.21 7.74787C134.819 7.98817 134.502 8.3286 134.262 8.76915C134.035 9.20974 133.92 9.74369 133.92 10.3712C133.92 10.9853 134.035 11.5193 134.262 11.9732C134.502 12.4137 134.819 12.7541 135.21 12.9945C135.603 13.2347 136.046 13.3549 136.539 13.3549Z"></path>
                     <path data-letter="2" d="M125.97 15.7597V4.98624H128.93V15.7597H125.97ZM127.45 3.48436C126.906 3.48436 126.464 3.31748 126.122 2.98373C125.78 2.64998 125.609 2.23613 125.609 1.74218C125.609 1.24823 125.78 0.834377 126.122 0.500627C126.464 0.166876 126.906 0 127.45 0C127.994 0 128.437 0.160201 128.778 0.480602C129.12 0.787652 129.291 1.18815 129.291 1.68211C129.291 2.20276 129.12 2.63663 128.778 2.98373C128.45 3.31748 128.007 3.48436 127.45 3.48436Z"></path>
@@ -111,54 +129,60 @@
 
         <main class="products">
           <section class="product" aria-labelledby="p-bible-2460">
-            <div class="product-copy">
-              <div class="product-head">
-                <img class="product-icon" src="assets/bible-2460-icon.png" alt="Bible 2460 app icon" data-i18n-alt="b2460.icon" width="88" height="88" />
-                <div class="product-name">
-                  <h2 id="p-bible-2460">Bible 2460</h2>
-                  <p data-i18n="b2460.sub">Daily Verse &amp; Devotional</p>
+            <div class="product-inner">
+              <div class="product-copy">
+                <div class="product-head">
+                  <img class="product-icon" src="assets/bible-2460-icon.png?v=2" alt="Bible 2460 app icon" data-i18n-alt="b2460.icon" width="88" height="88" />
+                  <div class="product-name">
+                    <h2 id="p-bible-2460">Bible 2460</h2>
+                    <p data-i18n="b2460.sub">Daily Verse &amp; Devotional</p>
+                  </div>
                 </div>
+                <p class="product-text" data-i18n="b2460.desc">
+                  Meet God in Scripture one verse at a time, on your Home Screen, in a daily devotional, and in prayer.
+                </p>
+                <a class="btn" href="https://bible2460.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="b2460.btn">Explore Bible 2460</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
               </div>
-              <p class="product-text" data-i18n="b2460.desc">
-                Meet God in Scripture one verse at a time, on your Home Screen, in a daily devotional, and in prayer.
-              </p>
-              <a class="btn" href="https://bible2460.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="b2460.btn">Explore Bible 2460</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+              <img class="product-shot" src="assets/bible-2460-screen.jpg?v=2" alt="Bible 2460 on iPhone showing the verse of the day" data-i18n-alt="b2460.shot" width="287" height="395" loading="lazy" />
             </div>
-            <img class="product-shot" src="assets/bible-2460-screen.jpg" alt="Bible 2460 on iPhone showing the verse of the day" data-i18n-alt="b2460.shot" width="287" height="395" loading="lazy" />
           </section>
 
           <section class="product" aria-labelledby="p-myboaty">
-            <div class="product-copy">
-              <div class="product-head">
-                <img class="product-icon" src="assets/myboaty-icon.png" alt="MyBoaty app icon" data-i18n-alt="mb.icon" width="88" height="88" />
-                <div class="product-name">
-                  <h2 id="p-myboaty">MyBoaty</h2>
-                  <p data-i18n="mb.sub">Help Your Child Know Jesus</p>
+            <div class="product-inner">
+              <div class="product-copy">
+                <div class="product-head">
+                  <img class="product-icon" src="assets/myboaty-icon.png?v=2" alt="MyBoaty app icon" data-i18n-alt="mb.icon" width="88" height="88" />
+                  <div class="product-name">
+                    <h2 id="p-myboaty">MyBoaty</h2>
+                    <p data-i18n="mb.sub">Help Your Child Know Jesus</p>
+                  </div>
                 </div>
+                <p class="product-text" data-i18n="mb.desc">
+                  Gently narrated Bible stories where your child hears their own name, ending with a verse and a prayer.
+                </p>
+                <a class="btn" href="https://apps.apple.com/app/id6834279886" target="_blank" rel="noopener noreferrer"><span data-i18n="mb.btn">Explore MyBoaty</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
               </div>
-              <p class="product-text" data-i18n="mb.desc">
-                Gently narrated Bible stories where your child hears their own name, ending with a verse and a prayer.
-              </p>
-              <a class="btn" href="https://apps.apple.com/app/id6834279886" target="_blank" rel="noopener noreferrer"><span data-i18n="mb.btn">Explore MyBoaty</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+              <img class="product-shot" src="assets/myboaty-screen.jpg?v=2" alt="MyBoaty on iPhone" data-i18n-alt="mb.shot" width="287" height="395" loading="lazy" />
             </div>
-            <img class="product-shot" src="assets/myboaty-screen.jpg" alt="MyBoaty on iPhone" data-i18n-alt="mb.shot" width="287" height="395" loading="lazy" />
           </section>
 
           <section class="product" aria-labelledby="p-bible-tracker">
-            <div class="product-copy">
-              <div class="product-head">
-                <img class="product-icon" src="assets/bible-tracker-icon.png" alt="Bible Tracker app icon" data-i18n-alt="bt.icon" width="88" height="88" />
-                <div class="product-name">
-                  <h2 id="p-bible-tracker">Bible Tracker</h2>
-                  <p data-i18n="bt.sub">Reading Habit &amp; Focus Timer</p>
+            <div class="product-inner">
+              <div class="product-copy">
+                <div class="product-head">
+                  <img class="product-icon" src="assets/bible-tracker-icon.png?v=2" alt="Bible Tracker app icon" data-i18n-alt="bt.icon" width="88" height="88" />
+                  <div class="product-name">
+                    <h2 id="p-bible-tracker">Bible Tracker</h2>
+                    <p data-i18n="bt.sub">Reading Habit &amp; Focus Timer</p>
+                  </div>
                 </div>
+                <p class="product-text" data-i18n="bt.desc">
+                  Read the Bible one book at a time: pick a book, set your pace, and check off each chapter.
+                </p>
+                <span class="btn btn-soon" data-i18n="soon">Coming soon…</span>
               </div>
-              <p class="product-text" data-i18n="bt.desc">
-                Read the Bible one book at a time: pick a book, set your pace, and check off each chapter.
-              </p>
-              <span class="btn btn-soon" data-i18n="soon">Coming soon…</span>
+              <img class="product-shot" src="assets/bible-tracker-screen.jpg?v=2" alt="Bible Tracker on iPhone showing chapters read in Genesis and Joshua" data-i18n-alt="bt.shot" width="287" height="395" loading="lazy" />
             </div>
-            <img class="product-shot" src="assets/bible-tracker-screen.jpg" alt="Bible Tracker on iPhone showing chapters read in Genesis and Joshua" data-i18n-alt="bt.shot" width="287" height="395" loading="lazy" />
           </section>
         </main>
 
@@ -166,7 +190,7 @@
       </div>
     </div>
 
-    <script src="i18n.js?v=20261211b"></script>
-    <script src="logo-fx.js?v=20261211h" defer></script>
+    <script src="i18n.js?v=20261211c"></script>
+    <script src="logo-fx.js?v=20261211i" defer></script>
   </body>
 </html>
