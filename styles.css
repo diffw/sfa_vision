@@ -272,6 +272,16 @@ img {
   outline-offset: 3px;
 }
 
+/* Not released yet: same pill, but quiet and not clickable. */
+.btn-soon {
+  color: #6b6b6b;
+  cursor: default;
+}
+
+.btn-soon:hover {
+  background: transparent;
+}
+
 .product-shot {
   width: 287px;
   height: 395px;

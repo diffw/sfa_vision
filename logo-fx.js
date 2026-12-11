@@ -63,6 +63,17 @@
   function tfFont(f) { return "font-family: '" + f.fam + "', serif; font-weight: " + f.w + '; font-style: ' + f.st + '; '; }
   // Hidden layers carry no text, so the heading only ever reads "SFA.Vision".
   function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+  // Scale (sx, sy) around (cx, cy), then shift by dy — written as an SVG transform
+  // attribute. Safari ignores CSS `transform-box: fill-box` on SVG text, so the
+  // pivot point is spelled out here instead of left to CSS.
+  var TEXT_CY = 8; // glyphs are sized so caps sit from y=0 to the baseline at y=16
+  function around(cx, cy, sx, sy, dy) {
+    return 'translate(' + cx.toFixed(2) + ' ' + (cy + (dy || 0)).toFixed(2) + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ') translate(' + (-cx).toFixed(2) + ' ' + (-cy).toFixed(2) + ')';
+  }
+  function setTf(el, t) {
+    if (t) { if (el.getAttribute('transform') !== t) el.setAttribute('transform', t); }
+    else if (el.hasAttribute('transform')) el.removeAttribute('transform');
+  }
 
   // Text layers: for each visible letter v (0 = S … 9 = n) an outgoing (a) and incoming (b) <text>.
   var textA = [], textB = [];
@@ -120,24 +131,29 @@
     for (var v = 0; v < 10; v++) {
       var lt = tr ? TT - v * TF_STEP : 99999;
       // the original vector letter
-      var po = curF === 0 ? 1 : 0, pt = '', p;
+      var po = curF === 0 ? 1 : 0, pS = '', pT = '', p;
       if (tr) {
-        if (from === 0 && lt < 120) { p = cl(lt / 120); po = 1 - p; pt = '; transform: translateY(' + (-3 * eo(p)).toFixed(2) + 'px); filter: blur(' + (0.7 * p).toFixed(2) + 'px)'; }
-        else if (curF === 0) { if (lt < 190) po = 0; else { p = cl((lt - 190) / 110); po = 1; pt = '; transform: scale(' + (1.14 - 0.14 * eo(p)).toFixed(3) + ')'; } }
+        if (from === 0 && lt < 120) { p = cl(lt / 120); po = 1 - p; pT = 'translate(0 ' + (-3 * eo(p)).toFixed(2) + ')'; pS = '; filter: blur(' + (0.7 * p).toFixed(2) + 'px)'; }
+        else if (curF === 0) {
+          if (lt < 190) po = 0;
+          else { p = cl((lt - 190) / 110); po = 1; var bb = boxes && boxes[9 - v]; var s0 = 1.14 - 0.14 * eo(p); pT = bb ? around(bb.x + bb.w / 2, bb.y + bb.h / 2, s0, s0, 0) : ''; }
+        }
         else po = 0;
       }
-      letterEls[9 - v].setAttribute('style', 'opacity: ' + po.toFixed(3) + '; transform-box: fill-box; transform-origin: center' + pt);
+      letterEls[9 - v].setAttribute('style', 'opacity: ' + po.toFixed(3) + pS);
+      setTf(letterEls[9 - v], pT);
 
       // outgoing typeface
-      var aS = 'display: none', ax = 0;
+      var aS = 'display: none', aT = '', ax = 0;
       if (tr && from !== 0 && lt < 120 && Mx && Mx[from]) {
         var fa = TF[from];
         p = cl(lt / 120);
         ax = Mx[from].cx[v];
-        aS = tfFont(fa) + 'font-size: ' + Mx[from].fs.toFixed(2) + 'px; fill: ' + (fa.red && v === 0 ? FX_RED : INK) + '; opacity: ' + (1 - p).toFixed(3) + '; transform: translateY(' + (-3 * eo(p)).toFixed(2) + 'px) scale(' + Mx[from].sx.toFixed(3) + ', 1); transform-box: fill-box; transform-origin: center; filter: blur(' + (0.7 * p).toFixed(2) + 'px)';
+        aS = tfFont(fa) + 'font-size: ' + Mx[from].fs.toFixed(2) + 'px; fill: ' + (fa.red && v === 0 ? FX_RED : INK) + '; opacity: ' + (1 - p).toFixed(3) + '; filter: blur(' + (0.7 * p).toFixed(2) + 'px)';
+        aT = around(ax, TEXT_CY, Mx[from].sx, 1, -3 * eo(p));
       }
       // incoming typeface (with the shuffle through random faces and colours)
-      var bS = 'display: none', bx = 0;
+      var bS = 'display: none', bT = '', bx = 0;
       if (Mx && (curF !== 0 || (tr && lt < 190))) {
         var tgt = Mx[curF] ? Mx[curF] : null;
         bx = tgt ? tgt.cx[v] : origCx(v);
@@ -146,18 +162,23 @@
           var ri = 1 + ((Math.floor(TT / 30) * 7 + v * 13) % (TF.length - 1));
           var fr = TF[ri], mm = Mx[ri];
           p = cl((lt - 35) / 60);
-          bS = tfFont(fr) + 'font-size: ' + mm.fs.toFixed(2) + 'px; fill: ' + TF_COLORS[(Math.floor(TT / 30) * 5 + v * 7 + (curF * 3)) % TF_COLORS.length] + '; opacity: ' + p.toFixed(3) + '; transform: translateY(' + (2 * (1 - eo(p))).toFixed(2) + 'px) scale(' + mm.sx.toFixed(3) + ', 1); transform-box: fill-box; transform-origin: center';
+          bS = tfFont(fr) + 'font-size: ' + mm.fs.toFixed(2) + 'px; fill: ' + TF_COLORS[(Math.floor(TT / 30) * 5 + v * 7 + (curF * 3)) % TF_COLORS.length] + '; opacity: ' + p.toFixed(3);
+          bT = around(bx, TEXT_CY, mm.sx, 1, 2 * (1 - eo(p)));
         } else if (curF !== 0) {
           var fb = TF[curF];
           p = tr ? cl((lt - 190) / 110) : 1;
-          bS = tfFont(fb) + 'font-size: ' + Mx[curF].fs.toFixed(2) + 'px; fill: ' + (fb.red && v === 0 ? FX_RED : INK) + '; transform: scale(' + ((1.14 - 0.14 * eo(p)) * Mx[curF].sx).toFixed(3) + ', ' + (1.14 - 0.14 * eo(p)).toFixed(3) + '); transform-box: fill-box; transform-origin: center';
+          var s1 = 1.14 - 0.14 * eo(p);
+          bS = tfFont(fb) + 'font-size: ' + Mx[curF].fs.toFixed(2) + 'px; fill: ' + (fb.red && v === 0 ? FX_RED : INK);
+          bT = around(bx, TEXT_CY, s1 * Mx[curF].sx, s1, 0);
         }
       }
       textA[v].setAttribute('x', ax.toFixed(2));
       textA[v].setAttribute('style', aS);
+      setTf(textA[v], aS === 'display: none' ? '' : aT);
       setText(textA[v], aS === 'display: none' ? '' : TF_TEXT[v]);
       textB[v].setAttribute('x', bx.toFixed(2));
       textB[v].setAttribute('style', bS);
+      setTf(textB[v], bS === 'display: none' ? '' : bT);
       setText(textB[v], bS === 'display: none' ? '' : TF_TEXT[v]);
     }
     // scan line sweeping across the letters during a change
@@ -175,8 +196,22 @@
   }
 
   // ---------------------------------------------------------------- typeface cycle
+  // Room (in logo units, measured from where the letters start) before the right
+  // edge of the screen, less a small margin. Wide screens have far more than any
+  // typeface needs; on a phone a wide typeface would otherwise run off the edge.
+  var EDGE_PX = 12;
+  var slotEl = root.closest('.logo-slot') || root;
+  var tfRoom = Infinity;
+  function roomUnits() {
+    var r = slotEl.getBoundingClientRect(), w = slotEl.offsetWidth;
+    if (!w) return Infinity;
+    var room = (document.documentElement.clientWidth - EDGE_PX - r.left) / (w / 155) - 52.23;
+    return Math.max(60, Math.floor(room * 10) / 10);
+  }
+
   function tfMeasure() {
     var c = document.createElement('canvas').getContext('2d');
+    tfRoom = roomUnits();
     tfM = TF.map(function (f) {
       if (!f.fam) return null;
       c.font = f.st + ' ' + f.w + ' 100px "' + f.fam + '"';
@@ -184,9 +219,15 @@
       var capA = (c.measureText('H').actualBoundingBoxAscent || 70) / 100;
       var fs = 16 / capA;
       var nat = total * fs / 100;
-      var sx = Math.min(1, 112 / nat);
+      var sx = Math.min(1, 112 / nat); // as designed: squeeze anything wider than 112
+      // Each letter is drawn on its own, so the line is laid out without kerning and
+      // comes out a little wider than `total`. If that wider line would not fit on
+      // the screen, squeeze it until it does.
+      var ws = TF_TEXT.split('').map(function (ch) { return c.measureText(ch).width * fs / 100; });
+      var laid = ws.reduce(function (a, b) { return a + b; }, 0);
+      if (laid * sx > tfRoom) sx = tfRoom / laid;
       var cx = [], x = 52.23;
-      TF_TEXT.split('').forEach(function (ch) { var w = c.measureText(ch).width * fs / 100 * sx; cx.push(x + w / 2); x += w; });
+      ws.forEach(function (w0) { var w = w0 * sx; cx.push(x + w / 2); x += w; });
       return { fs: fs, cx: cx, sx: sx };
     });
     if (tfPending) { tfPending = false; tfClick(); }
@@ -455,6 +496,7 @@
 
   // ---------------------------------------------------------------- input
   function onMove(e) {
+    clearTimeout(touchT);
     ptr = { x: e.clientX, y: e.clientY, in: true };
     var g = geo();
     if (!g) return;
@@ -471,6 +513,7 @@
     pKick();
   }
   function onDown(e) {
+    clearTimeout(touchT);
     var g = geo();
     if (!g || !pOn()) return;
     ptr = { x: e.clientX, y: e.clientY, in: true };
@@ -478,9 +521,16 @@
     pDown = true; pDownT = performance.now();
     pKick();
   }
-  function onUp() {
+  var touchT = 0;
+  function onUp(e) {
     if (pDown) pLastHold = Math.min(1, (performance.now() - pDownT) / 700);
     pDown = false;
+    // A finger that lifts has left the screen (a mouse has not): let the tap's
+    // particle burst play, then treat the pointer as gone so the loop can rest.
+    if (e && e.pointerType && e.pointerType !== 'mouse') {
+      clearTimeout(touchT);
+      touchT = setTimeout(onLeave, 700);
+    }
   }
 
   btn.addEventListener('click', tfClick);
@@ -496,6 +546,19 @@
       }))
     : Promise.resolve();
   fl.then(function () { tfMeasure(); tfSchedule(); }, function () { tfMeasure(); tfSchedule(); });
+
+  // Screen width changed (rotation, window resize): re-fit the typefaces.
+  var refitT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(refitT);
+    refitT = setTimeout(function () {
+      var room = roomUnits();
+      if (!tfM || room === tfRoom || Math.abs(room - tfRoom) < 0.5) return;
+      tfMeasure();
+      if (!pLive) PS = null; // particles rebuild from the new shapes next time
+      renderType();
+    }, 150);
+  }, { passive: true });
 
   if (!reduced) {
     window.addEventListener('pointermove', onMove, { passive: true });
