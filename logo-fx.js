@@ -264,6 +264,19 @@
   function kickLoop(force) { if (!loopRaf && (!reduced || force)) loopRaf = requestAnimationFrame(loop); }
 
   // ---------------------------------------------------------------- eye
+  // How far the white pupil may travel, by direction: 0° (right) to 90° (down)
+  // in 5° steps; the eye is symmetric, so the other three quarters mirror it.
+  // Each value, in logo units, is the most that still leaves at least 16px of
+  // black between the pupil and the eye's outer edge on the full-size (900px)
+  // logo, measured from #fx-pupil and #fx-eye-outer. Smaller logos keep the
+  // same proportion.
+  var EYE_REACH = [2.965, 2.747, 2.577, 2.445, 2.342, 2.264, 2.208, 2.17, 2.15, 2.146,
+    2.158, 2.179, 2.198, 2.217, 2.232, 2.246, 2.256, 2.262, 2.264];
+  function eyeReach(dx, dy) {
+    var a = Math.atan2(Math.abs(dy), Math.abs(dx)) / (Math.PI / 36), i = Math.min(17, Math.floor(a));
+    return EYE_REACH[i] + (EYE_REACH[i + 1] - EYE_REACH[i]) * (a - i);
+  }
+
   function eyeTick() {
     cur.x += (target.x - cur.x) * 0.14; cur.y += (target.y - cur.y) * 0.14;
     var done = Math.abs(target.x - cur.x) < 0.005 && Math.abs(target.y - cur.y) < 0.005;
@@ -485,8 +498,11 @@
     var g = geo();
     if (!g) return;
     var cx = g.r.left + g.r.width * (34.19 / 155), cy = g.r.top + g.r.height / 2;
-    var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1, pull = d / (d + 260);
-    target = { x: 2.4 * (dx / d) * pull, y: 1.1 * (dy / d) * pull };
+    // The pupil turns toward the pointer and, once the pointer is a little way
+    // off (about 90% at 280px), sits close to the rim.
+    var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1;
+    var far = eyeReach(dx, dy) * (1 - Math.exp(-d / 120));
+    target = { x: far * dx / d, y: far * dy / d };
     kickEye();
     pKick();
   }
