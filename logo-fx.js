@@ -150,7 +150,7 @@
         p = cl(lt / 120);
         ax = Mx[from].cx[v];
         aS = tfFont(fa) + 'font-size: ' + Mx[from].fs.toFixed(2) + 'px; fill: ' + (fa.red && v === 0 ? FX_RED : INK) + '; opacity: ' + (1 - p).toFixed(3) + '; filter: blur(' + (0.7 * p).toFixed(2) + 'px)';
-        aT = around(ax, TEXT_CY, Mx[from].sx, 1, -3 * eo(p));
+        aT = around(ax, TEXT_CY, Mx[from].k, Mx[from].k, -3 * eo(p));
       }
       // incoming typeface (with the shuffle through random faces and colours)
       var bS = 'display: none', bT = '', bx = 0;
@@ -163,13 +163,13 @@
           var fr = TF[ri], mm = Mx[ri];
           p = cl((lt - 35) / 60);
           bS = tfFont(fr) + 'font-size: ' + mm.fs.toFixed(2) + 'px; fill: ' + TF_COLORS[(Math.floor(TT / 30) * 5 + v * 7 + (curF * 3)) % TF_COLORS.length] + '; opacity: ' + p.toFixed(3);
-          bT = around(bx, TEXT_CY, mm.sx, 1, 2 * (1 - eo(p)));
+          bT = around(bx, TEXT_CY, mm.k, mm.k, 2 * (1 - eo(p)));
         } else if (curF !== 0) {
           var fb = TF[curF];
           p = tr ? cl((lt - 190) / 110) : 1;
           var s1 = 1.14 - 0.14 * eo(p);
           bS = tfFont(fb) + 'font-size: ' + Mx[curF].fs.toFixed(2) + 'px; fill: ' + (fb.red && v === 0 ? FX_RED : INK);
-          bT = around(bx, TEXT_CY, s1 * Mx[curF].sx, s1, 0);
+          bT = around(bx, TEXT_CY, s1 * Mx[curF].k, s1 * Mx[curF].k, 0);
         }
       }
       textA[v].setAttribute('x', ax.toFixed(2));
@@ -196,39 +196,43 @@
   }
 
   // ---------------------------------------------------------------- typeface cycle
-  // Room (in logo units, measured from where the letters start) before the right
-  // edge of the screen, less a small margin. Wide screens have far more than any
-  // typeface needs; on a phone a wide typeface would otherwise run off the edge.
+  // The letters start at x = 52.23 and may reach the right edge of the logo box
+  // (x = 155), which lines up with the cards and text below. On a narrow screen
+  // they also stay a small margin clear of the screen edge.
+  var TEXT_X = 52.23, TEXT_MAX = 155 - 52.23;
   var EDGE_PX = 12;
   var slotEl = root.closest('.logo-slot') || root;
   var tfRoom = Infinity;
   function roomUnits() {
     var r = slotEl.getBoundingClientRect(), w = slotEl.offsetWidth;
-    if (!w) return Infinity;
-    var room = (document.documentElement.clientWidth - EDGE_PX - r.left) / (w / 155) - 52.23;
-    return Math.max(60, Math.floor(room * 10) / 10);
+    if (!w) return TEXT_MAX;
+    var room = (document.documentElement.clientWidth - EDGE_PX - r.left) / (w / 155) - TEXT_X;
+    return Math.min(TEXT_MAX, Math.max(60, Math.floor(room * 10) / 10));
   }
 
+  // Each typeface is set with its capitals as tall as the logo (16 units). A face
+  // whose line would run past the room is shrunk as a whole, its proportions kept,
+  // and centred on the logo's middle line. `k` is that size, 1 = full height.
   function tfMeasure() {
     var c = document.createElement('canvas').getContext('2d');
     tfRoom = roomUnits();
     tfM = TF.map(function (f) {
       if (!f.fam) return null;
       c.font = f.st + ' ' + f.w + ' 100px "' + f.fam + '"';
-      var total = c.measureText(TF_TEXT).width || 500;
       var capA = (c.measureText('H').actualBoundingBoxAscent || 70) / 100;
       var fs = 16 / capA;
-      var nat = total * fs / 100;
-      var sx = Math.min(1, 112 / nat); // as designed: squeeze anything wider than 112
-      // Each letter is drawn on its own, so the line is laid out without kerning and
-      // comes out a little wider than `total`. If that wider line would not fit on
-      // the screen, squeeze it until it does.
-      var ws = TF_TEXT.split('').map(function (ch) { return c.measureText(ch).width * fs / 100; });
-      var laid = ws.reduce(function (a, b) { return a + b; }, 0);
-      if (laid * sx > tfRoom) sx = tfRoom / laid;
-      var cx = [], x = 52.23;
-      ws.forEach(function (w0) { var w = w0 * sx; cx.push(x + w / 2); x += w; });
-      return { fs: fs, cx: cx, sx: sx };
+      // Letters are drawn one by one, centred on their slot, so lay them out the
+      // same way and find where the ink of the furthest letter ends.
+      var centres = [], x = 0, reach = 0;
+      TF_TEXT.split('').forEach(function (ch) {
+        var mt = c.measureText(ch), w = mt.width * fs / 100;
+        var inkR = (mt.actualBoundingBoxRight != null ? mt.actualBoundingBoxRight : mt.width) * fs / 100;
+        centres.push(x + w / 2);
+        reach = Math.max(reach, x + inkR);
+        x += w;
+      });
+      var k = Math.min(1, tfRoom / reach);
+      return { fs: fs, k: k, cx: centres.map(function (c0) { return TEXT_X + c0 * k; }) };
     });
     if (tfPending) { tfPending = false; tfClick(); }
   }
@@ -332,9 +336,9 @@
       o.textAlign = 'center'; o.textBaseline = 'alphabetic';
       for (var v = 0; v < 10; v++) {
         o.save();
-        o.translate(m.cx[v], 16); o.scale(m.sx, 1);
+        o.translate(m.cx[v], TEXT_CY); o.scale(m.k, m.k);
         o.fillStyle = (f.red && v === 0) ? (ink === '#000' ? '#FF0000' : FX_RED) : ink;
-        o.fillText(TF_TEXT[v], 0, 0);
+        o.fillText(TF_TEXT[v], 0, 16 - TEXT_CY);
         o.restore();
       }
     }
