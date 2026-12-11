@@ -264,6 +264,10 @@
   function kickLoop(force) { if (!loopRaf && (!reduced || force)) loopRaf = requestAnimationFrame(loop); }
 
   // ---------------------------------------------------------------- eye
+  // Paused for now: the eye neither follows the pointer nor blinks (the blink
+  // squashes it flat and back). Set to true to bring both back as they were.
+  var EYE_MOTION = false;
+
   // How far the white pupil may travel, by direction: 0° (right) to 90° (down)
   // in 5° steps; the eye is symmetric, so the other three quarters mirror it.
   // Each value, in logo units, is the most that still leaves at least 16px of
@@ -500,10 +504,12 @@
     var cx = g.r.left + g.r.width * (34.19 / 155), cy = g.r.top + g.r.height / 2;
     // The pupil turns toward the pointer and, once the pointer is a little way
     // off (about 90% at 280px), sits close to the rim.
-    var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1;
-    var far = eyeReach(dx, dy) * (1 - Math.exp(-d / 120));
-    target = { x: far * dx / d, y: far * dy / d };
-    kickEye();
+    if (EYE_MOTION) {
+      var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1;
+      var far = eyeReach(dx, dy) * (1 - Math.exp(-d / 120));
+      target = { x: far * dx / d, y: far * dy / d };
+      kickEye();
+    }
     pKick();
   }
   function onLeave() {
@@ -567,7 +573,7 @@
     window.addEventListener('pointercancel', onUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', onLeave);
     var idle = function () { blinkOnce(); idleT = setTimeout(idle, 6500 + Math.random() * 3000); };
-    idleT = setTimeout(idle, 4000);
+    if (EYE_MOTION) idleT = setTimeout(idle, 4000);
   }
 
   // ---------------------------------------------------------------- docking header
