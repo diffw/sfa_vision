@@ -42,6 +42,7 @@ img {
 }
 
 .shell {
+  position: relative;
   max-width: var(--max-width);
   margin: 0 auto;
   display: flex;
@@ -109,6 +110,168 @@ img {
 
 .topbar.is-on {
   transform: translateY(0);
+}
+
+/* Holds the bar's language menu, lined up with the right edge of the page column. */
+.topbar-inner {
+  max-width: calc(var(--max-width) + 48px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.topbar .lang {
+  pointer-events: auto;
+}
+
+/* While the bar is tucked away its menu can't be reached by keyboard or screen reader. */
+.topbar:not(.is-on) .lang {
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+
+/* ---------- language menu (two of them: above the logo, and in the bar) ---------- */
+
+.lang {
+  position: relative;
+  display: none;
+}
+
+.js .lang {
+  display: block;
+}
+
+.lang-top {
+  position: absolute;
+  top: -139px;
+  right: -12px;
+  z-index: 30;
+}
+
+.lang-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #111111;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.lang-btn:hover,
+.lang-btn[aria-expanded="true"] {
+  background: #efefef;
+}
+
+.lang-btn:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.25);
+}
+
+.lang-menu[hidden] {
+  display: none;
+}
+
+.lang-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #111111;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lang-item:hover,
+.lang-item:focus-visible {
+  background: #f3f3f3;
+  outline: none;
+}
+
+.lang-item[aria-current="true"] {
+  font-weight: 600;
+}
+
+.lang-item[aria-current="true"]::after {
+  content: "\2713";
+}
+
+/* Until the words for the chosen language are in, keep the page from flashing English. */
+.i18n-wait .page {
+  visibility: hidden;
+}
+
+/* ---------- type for Chinese, Japanese and Korean ---------- */
+/* Inter has no CJK letters, so each language names its own system fonts after it,
+   which also keeps Japanese and Chinese characters in their local shapes. */
+
+html:lang(zh-Hans) body,
+.lang-item:lang(zh-Hans) {
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
+html:lang(zh-Hant) body,
+.lang-item:lang(zh-Hant) {
+  font-family: Inter, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
+}
+
+html:lang(ja) body,
+.lang-item:lang(ja) {
+  font-family: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+html:lang(ko) body,
+.lang-item:lang(ko) {
+  font-family: Inter, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+}
+
+/* Korean wraps between words, not inside them. */
+html:lang(ko) body {
+  word-break: keep-all;
+}
+
+html:lang(ja) body {
+  line-break: strict;
 }
 
 /* ---------- animated logo ---------- */
@@ -304,6 +467,14 @@ img {
     padding: 96px 20px 80px;
   }
 
+  .lang-top {
+    top: -76px;
+  }
+
+  .topbar-inner {
+    padding: 0 8px;
+  }
+
   .hero {
     gap: 48px;
   }
@@ -359,6 +530,14 @@ img {
   }
 }
 
+/* On the narrowest phones the bar's menu shows just the globe, so it clears the docked logo.
+   (Screen readers still hear the language: the button's label carries it.) */
+@media (max-width: 389px) {
+  .lang-bar .lang-cur {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .logo-wrap.is-compact {
     animation: none;
@@ -366,7 +545,8 @@ img {
 
   .topbar,
   .btn,
-  .intro-link {
+  .intro-link,
+  .lang-btn {
     transition: none;
   }
 }

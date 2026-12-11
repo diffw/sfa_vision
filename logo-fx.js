@@ -47,8 +47,6 @@
     { fam: 'Zilla Slab', w: 700, st: 'normal', label: 'SLAB SERIF · THE EGYPTIANS, c.1815' },
     { fam: 'Archivo', w: 700, st: 'normal', label: 'GROTESQUE · AKZIDENZ-GROTESK, 1898' },
     { fam: 'Jost', w: 600, st: 'normal', label: 'GEOMETRIC · FUTURA, 1927' },
-    { fam: 'Courier Prime', w: 700, st: 'normal', label: 'TYPEWRITER · COURIER, 1955' },
-    { fam: 'Silkscreen', w: 400, st: 'normal', label: 'BITMAP · EARLY SCREENS, 1984' },
     { fam: 'JetBrains Mono', w: 700, st: 'normal', label: 'CODE · THE AGE OF AI' },
     { fam: 'Danfo', w: 400, st: 'normal', label: 'EXPRESSIVE · DANFO' },
     { fam: 'Gasoek One', w: 400, st: 'normal', label: 'EXPRESSIVE · GASOEK ONE' },
@@ -87,12 +85,6 @@
       arr.push(t);
     });
   }
-  var scan = document.createElementNS(SVGNS, 'line');
-  scan.setAttribute('y1', '-2');
-  scan.setAttribute('y2', '18');
-  scan.setAttribute('stroke-width', '0.16');
-  scan.setAttribute('opacity', '0');
-  typeG.appendChild(scan);
 
   var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var reduced = !!(mq && mq.matches);
@@ -181,18 +173,6 @@
       setTf(textB[v], bS === 'display: none' ? '' : bT);
       setText(textB[v], bS === 'display: none' ? '' : TF_TEXT[v]);
     }
-    // scan line sweeping across the letters during a change
-    var sx = -20, so = 0;
-    if (TT >= 0 && TT < 9 * TF_STEP + 190) {
-      var vf = Math.min(9, Math.floor(TT / TF_STEP));
-      var cxs = Mx && Mx[curF] ? Mx[curF].cx : null;
-      sx = cxs ? cxs[vf] + 3 : origCx(vf) + 3;
-      so = 1;
-    }
-    scan.setAttribute('x1', sx.toFixed(2));
-    scan.setAttribute('x2', sx.toFixed(2));
-    scan.setAttribute('opacity', String(so));
-    scan.setAttribute('stroke', TF_COLORS[(Math.floor(Math.max(0, TT) / 42) + curF * 3) % TF_COLORS.length]);
   }
 
   // ---------------------------------------------------------------- typeface cycle
