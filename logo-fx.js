@@ -1,7 +1,7 @@
 /*
  * SFA.Vision animated logo — "Typefaces, 1455 → Today".
  * Ported from the LogoFx component on the "SFA.Vision 官网" design canvas
- * (effect: typefaces, autocycle every 1 s, particle body on hover, eye that
+ * (effect: typefaces, autocycle every 1.2 s, particle body on hover, eye that
  * follows the pointer and blinks), plus the docking header from the Main
  * artboard. Plain JS, no dependencies.
  */
@@ -47,7 +47,7 @@
   readInk();
   document.addEventListener('sfa:theme', readInk);
   var FX_RED = '#A3271F';
-  var INTERVAL_S = 1;
+  var INTERVAL_S = 1.2;
   var TF_TEXT = 'SFA.Vision';
   // The faces play in this order, then back to the logo. The three classic
   // serifs (both EB Garamonds, Libre Baskerville) never sit next to each other,
