@@ -49,21 +49,24 @@
   var FX_RED = '#A3271F';
   var INTERVAL_S = 2;
   var TF_TEXT = 'SFA.Vision';
+  // The faces play in this order, then back to the logo. The three classic
+  // serifs (both EB Garamonds, Libre Baskerville) never sit next to each other,
+  // nor do the three plain sans faces (Archivo, Jost, JetBrains Mono): faces
+  // that look alike read as no change. Keep that when adding or moving one.
   var TF = [
     { label: 'SFA.VISION · TODAY' },
     { fam: 'UnifrakturMaguntia', w: 400, st: 'normal', label: 'TEXTURA · GUTENBERG BIBLE, c.1455', red: true },
-    { fam: 'EB Garamond', w: 500, st: 'italic', label: 'ITALIC · ALDUS MANUTIUS, 1501' },
-    { fam: 'EB Garamond', w: 600, st: 'normal', label: 'GARALDE · CLAUDE GARAMOND, c.1540' },
-    { fam: 'Libre Baskerville', w: 700, st: 'normal', label: 'TRANSITIONAL · JOHN BASKERVILLE, 1757' },
-    { fam: 'Bodoni Moda', w: 700, st: 'normal', label: 'DIDONE · GIAMBATTISTA BODONI, c.1798' },
-    { fam: 'Zilla Slab', w: 700, st: 'normal', label: 'SLAB SERIF · THE EGYPTIANS, c.1815' },
     { fam: 'Archivo', w: 700, st: 'normal', label: 'GROTESQUE · AKZIDENZ-GROTESK, 1898' },
-    { fam: 'Jost', w: 600, st: 'normal', label: 'GEOMETRIC · FUTURA, 1927' },
-    { fam: 'JetBrains Mono', w: 700, st: 'normal', label: 'CODE · THE AGE OF AI' },
-    { fam: 'Danfo', w: 400, st: 'normal', label: 'EXPRESSIVE · DANFO' },
+    { fam: 'EB Garamond', w: 500, st: 'italic', label: 'ITALIC · ALDUS MANUTIUS, 1501' },
     { fam: 'Gasoek One', w: 400, st: 'normal', label: 'EXPRESSIVE · GASOEK ONE' },
+    { fam: 'EB Garamond', w: 600, st: 'normal', label: 'GARALDE · CLAUDE GARAMOND, c.1540' },
+    { fam: 'JetBrains Mono', w: 700, st: 'normal', label: 'CODE · THE AGE OF AI' },
     { fam: 'Playwrite MX', w: 400, st: 'normal', label: 'HANDWRITING · PLAYWRITE MX' },
-    { fam: 'Monoton', w: 400, st: 'normal', label: 'NEON · MONOTON' }
+    { fam: 'Libre Baskerville', w: 700, st: 'normal', label: 'TRANSITIONAL · JOHN BASKERVILLE, 1757' },
+    { fam: 'Danfo', w: 400, st: 'normal', label: 'EXPRESSIVE · DANFO' },
+    { fam: 'Jost', w: 600, st: 'normal', label: 'GEOMETRIC · FUTURA, 1927' },
+    { fam: 'Monoton', w: 400, st: 'normal', label: 'NEON · MONOTON' },
+    { fam: 'Zilla Slab', w: 700, st: 'normal', label: 'SLAB SERIF · THE EGYPTIANS, c.1815' }
   ];
   var TF_COLORS = ['#A3271F', '#B8862B', '#3E7FA6', '#2F7A55', '#6B4FA0', '#D9663F', '#1F8A8A', '#B03A7A', '#C9A227', '#4A5BC4', '#7A8C2E', '#E0715F'];
   var TF_STEP = 32, TF_END = 9 * 32 + 300;
