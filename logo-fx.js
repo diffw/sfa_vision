@@ -55,7 +55,7 @@
   // that look alike read as no change. Keep that when adding or moving one.
   var TF = [
     { label: 'SFA.VISION · TODAY' },
-    { fam: 'UnifrakturMaguntia', w: 400, st: 'normal', label: 'TEXTURA · GUTENBERG BIBLE, c.1455', red: true },
+    { fam: 'UnifrakturMaguntia', w: 400, st: 'normal', label: 'TEXTURA · GUTENBERG BIBLE, c.1455' },
     { fam: 'Archivo', w: 700, st: 'normal', label: 'GROTESQUE · AKZIDENZ-GROTESK, 1898' },
     { fam: 'EB Garamond', w: 500, st: 'italic', label: 'ITALIC · ALDUS MANUTIUS, 1501' },
     { fam: 'Gasoek One', w: 400, st: 'normal', label: 'EXPRESSIVE · GASOEK ONE' },
