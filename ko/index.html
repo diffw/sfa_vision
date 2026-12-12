@@ -80,7 +80,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://sfa.vision/#website","url":"https://sfa.vision/","name":"SFA.Vision","alternateName":["See From Afar Vision","See from Afar"],"inLanguage":["en","zh-Hans","zh-Hant","ja","ko","de","fr","es","it"],"publisher":{"@id":"https://sfa.vision/#organization"}},{"@type":"Organization","@id":"https://sfa.vision/#organization","name":"See From Afar Vision LLC","alternateName":["SFA.Vision","See from Afar"],"url":"https://sfa.vision/","logo":{"@type":"ImageObject","url":"https://sfa.vision/apple-touch-icon.png","width":180,"height":180},"email":"hello@sfa.vision","address":{"@type":"PostalAddress","addressLocality":"Dallas","addressRegion":"TX","addressCountry":"US"}},{"@type":"WebPage","@id":"https://sfa.vision/ko/#webpage","url":"https://sfa.vision/ko/","name":"See From Afar Vision — 그리스도 안의 삶을 위한 도구를 만듭니다","description":"See from Afar는 그리스도인이 믿음을 더 깊고 풍성하게 살아가도록 돕는 도구를 디자인하고 개발하는 1인 스튜디오입니다. 미국 텍사스주 댈러스에 있습니다.","inLanguage":"ko","isPartOf":{"@id":"https://sfa.vision/#website"},"about":{"@id":"https://sfa.vision/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sfa.vision/assets/og/sfa-vision-ko-v1.png","width":1200,"height":630},"mainEntity":{"@id":"https://sfa.vision/ko/#apps"}},{"@type":"ItemList","@id":"https://sfa.vision/ko/#apps","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"MobileApplication","@id":"https://sfa.vision/ko/#app-bible-2460","name":"Bible 2460","alternativeHeadline":"매일 말씀 & 묵상","description":"한 구절씩 말씀으로 하나님을 만나요. 홈 화면에서, 매일의 묵상에서, 그리고 기도 가운데.","operatingSystem":"iOS","image":"https://sfa.vision/assets/bible-2460-icon.png","screenshot":"https://sfa.vision/assets/bible-2460-screen.jpg","author":{"@id":"https://sfa.vision/#organization"},"publisher":{"@id":"https://sfa.vision/#organization"},"url":"https://bible2460.com/","sameAs":["https://apps.apple.com/us/app/bible-2460-verse-clock/id6760091043"]}},{"@type":"ListItem","position":2,"item":{"@type":"MobileApplication","@id":"https://sfa.vision/ko/#app-myboaty","name":"MyBoaty","alternativeHeadline":"아이와 함께 예수님을 알아가요","description":"아이 이름을 불러 주며 다정하게 들려주는 성경 이야기. 마지막은 말씀 한 구절과 기도로 마무리해요.","operatingSystem":"iOS","image":"https://sfa.vision/assets/myboaty-icon.png","screenshot":"https://sfa.vision/assets/myboaty-screen.jpg","author":{"@id":"https://sfa.vision/#organization"},"publisher":{"@id":"https://sfa.vision/#organization"},"url":"https://apps.apple.com/app/id6834279886"}},{"@type":"ListItem","position":3,"item":{"@type":"MobileApplication","@id":"https://sfa.vision/ko/#app-bible-tracker","name":"Bible Tracker","alternativeHeadline":"말씀 읽는 습관 & 집중 타이머","description":"성경을 한 권씩 읽어요. 읽을 책을 고르고, 속도를 정하고, 다 읽은 장을 체크하세요.","operatingSystem":"iOS","image":"https://sfa.vision/assets/bible-tracker-icon.png","screenshot":"https://sfa.vision/assets/bible-tracker-screen.jpg","author":{"@id":"https://sfa.vision/#organization"},"publisher":{"@id":"https://sfa.vision/#organization"}}}]}]}</script>
     <!-- seo:end -->
     <meta name="theme-color" content="#F8F8F8" />
-    <link rel="stylesheet" href="/styles.css?v=20261211f" />
+    <link rel="stylesheet" href="/styles.css?v=20261211h" />
   </head>
   <body>
     <div class="topbar">
@@ -225,13 +225,24 @@
           </section>
         </main>
 
-        <footer class="footer">© sfa.vision</footer>
+        <footer class="footer">
+          <span>© sfa.vision</span>
+          <a class="footer-link" href="/privacy/" data-i18n="privacy">개인정보처리방침</a>
+          <button type="button" class="footer-link footer-cookies" data-i18n="cookies" hidden>쿠키</button>
+        </footer>
       </div>
     </div>
 
-    <script type="application/json" id="i18n-en">{"lang":"Language","theme":"Theme","light":"Light","dark":"Dark","system":"System","tag":"Crafting tools for life in Christ.","intro":"See from Afar is a one-person studio that designs and builds tools to help Christians live out their faith more deeply and fully.","loc":"Based in Dallas, Texas.","touch":"Get in touch.","b2460.sub":"Daily Verse & Devotional","b2460.desc":"Meet God in Scripture one verse at a time, on your Home Screen, in a daily devotional, and in prayer.","b2460.btn":"Explore Bible 2460","mb.sub":"Help Your Child Know Jesus","mb.desc":"Gently narrated Bible stories where your child hears their own name, ending with a verse and a prayer.","mb.btn":"Explore MyBoaty","bt.sub":"Reading Habit & Focus Timer","bt.desc":"Read the Bible one book at a time: pick a book, set your pace, and check off each chapter.","soon":"Coming soon…","b2460.icon":"Bible 2460 app icon","b2460.shot":"Bible 2460 on iPhone showing the verse of the day","mb.icon":"MyBoaty app icon","mb.shot":"MyBoaty on iPhone","bt.icon":"Bible Tracker app icon","bt.shot":"Bible Tracker on iPhone showing chapters read in Genesis and Joshua","logo":"Change the SFA.Vision typeface"}</script>
+    <!-- Shown by analytics.js to visitors in Europe until they press Accept -->
+    <div class="consent" role="region" aria-label="쿠키" data-i18n-aria="cookies" hidden>
+      <p class="consent-text"><span data-i18n="cookie.text">사이트 이용 현황을 파악하기 위해 쿠키를 사용합니다.</span> <a class="consent-more" href="/privacy/" data-i18n="cookie.more">자세히 보기</a></p>
+      <button type="button" class="consent-ok" data-i18n="cookie.ok">동의</button>
+    </div>
 
-    <script src="/i18n.js?v=20261211d"></script>
+    <script type="application/json" id="i18n-en">{"lang":"Language","theme":"Theme","light":"Light","dark":"Dark","system":"System","tag":"Crafting tools for life in Christ.","intro":"See from Afar is a one-person studio that designs and builds tools to help Christians live out their faith more deeply and fully.","loc":"Based in Dallas, Texas.","touch":"Get in touch.","b2460.sub":"Daily Verse & Devotional","b2460.desc":"Meet God in Scripture one verse at a time, on your Home Screen, in a daily devotional, and in prayer.","b2460.btn":"Explore Bible 2460","mb.sub":"Help Your Child Know Jesus","mb.desc":"Gently narrated Bible stories where your child hears their own name, ending with a verse and a prayer.","mb.btn":"Explore MyBoaty","bt.sub":"Reading Habit & Focus Timer","bt.desc":"Read the Bible one book at a time: pick a book, set your pace, and check off each chapter.","soon":"Coming soon…","privacy":"Privacy","cookies":"Cookies","cookie.text":"We use cookies to understand how this site is used.","cookie.more":"Learn more","cookie.ok":"Accept","b2460.icon":"Bible 2460 app icon","b2460.shot":"Bible 2460 on iPhone showing the verse of the day","mb.icon":"MyBoaty app icon","mb.shot":"MyBoaty on iPhone","bt.icon":"Bible Tracker app icon","bt.shot":"Bible Tracker on iPhone showing chapters read in Genesis and Joshua","logo":"Change the SFA.Vision typeface"}</script>
+
+    <script src="/i18n.js?v=20261211e"></script>
+    <script src="/analytics.js?v=20261211b"></script>
     <script src="/logo-fx.js?v=20261211j" defer></script>
   </body>
 </html>

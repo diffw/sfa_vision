@@ -765,6 +765,93 @@ html:lang(ja) body {
   margin-top: 72px;
   font-size: 19px;
   line-height: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.footer-link,
+.consent-more {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--underline);
+  transition: text-decoration-color 160ms ease;
+}
+
+.consent-more {
+  white-space: nowrap;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible,
+.consent-more:hover,
+.consent-more:focus-visible {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+button.footer-link {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.footer-link[hidden] {
+  display: none;
+}
+
+/* ---------- cookie banner (Europe only; analytics.js shows it) ---------- */
+
+.consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  padding: 14px 24px;
+  background: var(--card);
+  color: var(--fg);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent-text {
+  margin: 0;
+}
+
+.consent-ok {
+  font: inherit;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--fg);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+.consent-ok:hover {
+  opacity: 0.85;
+}
+
+.consent-ok:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
 }
 
 /* ---------- small screens (not in the design: added so phones read well) ---------- */
@@ -837,6 +924,11 @@ html:lang(ja) body {
 
   .footer {
     margin-top: 56px;
+  }
+
+  .consent {
+    padding: 14px 20px 18px;
+    text-align: center;
   }
 }
 

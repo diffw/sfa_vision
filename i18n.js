@@ -64,7 +64,12 @@
       'theme': '主题',
       'light': '浅色',
       'dark': '深色',
-      'system': '跟随系统'
+      'system': '跟随系统',
+      'cookie.text': '我们使用 Cookie 来了解网站的使用情况。',
+      'cookie.more': '了解更多',
+      'cookie.ok': '接受',
+      'privacy': '隐私政策',
+      'cookies': 'Cookie'
     },
     'zh-Hant': {
       'lang': '語言',
@@ -91,7 +96,12 @@
       'theme': '主題',
       'light': '淺色',
       'dark': '深色',
-      'system': '跟隨系統'
+      'system': '跟隨系統',
+      'cookie.text': '我們使用 Cookie 來了解網站的使用情況。',
+      'cookie.more': '了解更多',
+      'cookie.ok': '接受',
+      'privacy': '隱私權政策',
+      'cookies': 'Cookie'
     },
     'ja': {
       'lang': '言語',
@@ -118,7 +128,12 @@
       'theme': 'テーマ',
       'light': 'ライト',
       'dark': 'ダーク',
-      'system': 'システムに合わせる'
+      'system': 'システムに合わせる',
+      'cookie.text': 'サイトの利用状況を把握するために Cookie を使用しています。',
+      'cookie.more': '詳しく見る',
+      'cookie.ok': '同意する',
+      'privacy': 'プライバシーポリシー',
+      'cookies': 'Cookie'
     },
     'ko': {
       'lang': '언어',
@@ -145,13 +160,19 @@
       'theme': '테마',
       'light': '라이트',
       'dark': '다크',
-      'system': '시스템 설정'
+      'system': '시스템 설정',
+      'cookie.text': '사이트 이용 현황을 파악하기 위해 쿠키를 사용합니다.',
+      'cookie.more': '자세히 보기',
+      'cookie.ok': '동의',
+      'privacy': '개인정보처리방침',
+      'cookies': '쿠키'
     },
     'de': {
       'lang': 'Sprache',
       'tag': 'Werkzeuge für ein Leben in Christus.',
       'intro': 'See from Afar ist ein Ein-Personen-Studio, das Werkzeuge gestaltet und entwickelt, die Christen helfen, ihren Glauben tiefer und erfüllter zu leben.',
       'loc': 'Mit Sitz in Dallas, Texas.',
+      'meta': 'See from Afar ist ein Ein-Personen-Studio in Dallas, Texas. Es entwickelt Werkzeuge, die Christen helfen, ihren Glauben tiefer und erfüllter zu leben.',
       'touch': 'Kontakt aufnehmen.',
       'logo': 'Schrift von SFA.Vision wechseln',
       'bt.sub': 'Bibellese & Fokus-Timer',
@@ -172,13 +193,19 @@
       'theme': 'Design',
       'light': 'Hell',
       'dark': 'Dunkel',
-      'system': 'System'
+      'system': 'System',
+      'cookie.text': 'Wir verwenden Cookies, um zu verstehen, wie diese Website genutzt wird.',
+      'cookie.more': 'Mehr erfahren',
+      'cookie.ok': 'Akzeptieren',
+      'privacy': 'Datenschutz',
+      'cookies': 'Cookies'
     },
     'fr': {
       'lang': 'Langue',
       'tag': 'Des outils pour la vie en Christ.',
       'intro': 'See from Afar est un studio indépendant, tenu par une seule personne, qui conçoit et développe des outils pour aider les chrétiens à vivre leur foi plus profondément et plus pleinement.',
       'loc': 'Basé à Dallas, au Texas.',
+      'meta': 'See from Afar, studio d’une seule personne à Dallas (Texas), conçoit des outils pour aider les chrétiens à vivre leur foi plus profondément et pleinement.',
       'touch': 'Nous contacter.',
       'logo': 'Changer la police de SFA.Vision',
       'bt.sub': 'Suivi de lecture & minuteur',
@@ -199,13 +226,19 @@
       'theme': 'Thème',
       'light': 'Clair',
       'dark': 'Sombre',
-      'system': 'Système'
+      'system': 'Système',
+      'cookie.text': 'Nous utilisons des cookies pour comprendre comment ce site est utilisé.',
+      'cookie.more': 'En savoir plus',
+      'cookie.ok': 'Accepter',
+      'privacy': 'Confidentialité',
+      'cookies': 'Cookies'
     },
     'es': {
       'lang': 'Idioma',
       'tag': 'Herramientas para la vida en Cristo.',
       'intro': 'See from Afar es un estudio unipersonal que diseña y desarrolla herramientas para ayudar a los cristianos a vivir su fe de forma más profunda y plena.',
       'loc': 'Con sede en Dallas, Texas.',
+      'meta': 'See from Afar es un estudio unipersonal de Dallas, Texas, que crea herramientas para ayudar a los cristianos a vivir su fe de forma más profunda y plena.',
       'touch': 'Contáctanos.',
       'logo': 'Cambiar la tipografía de SFA.Vision',
       'bt.sub': 'Hábito diario y temporizador',
@@ -226,13 +259,19 @@
       'theme': 'Tema',
       'light': 'Claro',
       'dark': 'Oscuro',
-      'system': 'Sistema'
+      'system': 'Sistema',
+      'cookie.text': 'Usamos cookies para entender cómo se utiliza este sitio.',
+      'cookie.more': 'Más información',
+      'cookie.ok': 'Aceptar',
+      'privacy': 'Privacidad',
+      'cookies': 'Cookies'
     },
     'it': {
       'lang': 'Lingua',
       'tag': 'Strumenti per la vita in Cristo.',
       'intro': 'See from Afar è uno studio individuale che progetta e sviluppa strumenti per aiutare i cristiani a vivere la propria fede in modo più profondo e pieno.',
       'loc': 'Con sede a Dallas, in Texas.',
+      'meta': 'See from Afar è uno studio individuale di Dallas, in Texas, che crea strumenti per aiutare i cristiani a vivere la fede in modo più profondo e pieno.',
       'touch': 'Contattaci.',
       'logo': 'Cambia il carattere di SFA.Vision',
       'bt.sub': 'Costanza e timer Focus',
@@ -253,7 +292,12 @@
       'theme': 'Tema',
       'light': 'Chiaro',
       'dark': 'Scuro',
-      'system': 'Sistema'
+      'system': 'Sistema',
+      'cookie.text': 'Usiamo i cookie per capire come viene utilizzato questo sito.',
+      'cookie.more': 'Scopri di più',
+      'cookie.ok': 'Accetta',
+      'privacy': 'Privacy',
+      'cookies': 'Cookie'
     }
   };
 
@@ -297,7 +341,12 @@
   var BRAND = 'See From Afar Vision';
   var CJK = { 'zh-Hans': 1, 'zh-Hant': 1, 'ja': 1, 'ko': 0 };
   function titleOf(lang) { return BRAND + ' — ' + word(lang, 'tag').replace(/[.。．!！]+$/, ''); }
-  function descOf(lang) { return word(lang, 'intro') + (CJK[lang] ? '' : ' ') + word(lang, 'loc'); }
+  // 'meta' is a shorter search description, for languages where intro + loc
+  // runs past the ~160 characters search results show.
+  function descOf(lang) {
+    if (T[lang] && T[lang].meta) return T[lang].meta;
+    return word(lang, 'intro') + (CJK[lang] ? '' : ' ') + word(lang, 'loc');
+  }
 
   function word(lang, key) {
     var t = T[lang];
@@ -472,11 +521,19 @@
     try { document.dispatchEvent(new CustomEvent('sfa:theme')); } catch (e) {}
   }
 
+  // analytics.js listens: { from, to, how: 'menu' | 'history' }
+  function changed(from, how) {
+    if (from === root.lang) return;
+    try { document.dispatchEvent(new CustomEvent('sfa:lang', { detail: { from: from, to: root.lang, how: how } })); } catch (e) {}
+  }
+
   function chooseLang(lang, m, byKey) {
+    var from = root.lang;
     try { window.localStorage.setItem(KEY, lang); } catch (e) {}
     moveAddress(lang, lang !== root.lang);
     apply(lang);
     close(m, byKey);
+    changed(from, 'menu');
   }
 
   function chooseTheme(t, m, byKey) {
@@ -498,6 +555,9 @@
   moveAddress(root.lang, false);
   // Back and Forward step between the languages picked here.
   window.addEventListener('popstate', function () {
-    if (ownPage) apply(langOfPath(location.pathname));
+    if (!ownPage) return;
+    var from = root.lang;
+    apply(langOfPath(location.pathname));
+    changed(from, 'history');
   });
 })();

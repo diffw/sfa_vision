@@ -25,3 +25,4 @@ The website is the same page in nine languages:
 ## Contact
 
 - hello@sfa.vision
+- Privacy policy: https://sfa.vision/privacy/
