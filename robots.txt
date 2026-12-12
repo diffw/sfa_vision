@@ -1,0 +1,7 @@
+# sfa.vision: all search engines and AI crawlers are welcome, AI training included
+# (the same rule as bible2460.com). Keep ONE "User-agent: *" group: a crawler named
+# in a group of its own would ignore this one.
+User-agent: *
+Allow: /
+
+Sitemap: https://sfa.vision/sitemap.xml

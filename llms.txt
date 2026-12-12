@@ -1,0 +1,27 @@
+# SFA.Vision — See From Afar Vision LLC
+
+> See From Afar Vision LLC (sfa.vision), also known as See from Afar, is a one-person studio based in Dallas, Texas, that designs and builds iPhone apps to help Christians live out their faith more deeply and fully. Its motto: “Crafting tools for life in Christ.”
+
+## Apps
+
+- Bible 2460 — Daily Verse & Devotional: Meet God in Scripture one verse at a time, on your Home Screen, in a daily devotional, and in prayer. Website: https://bible2460.com/ · App Store: https://apps.apple.com/us/app/bible-2460-verse-clock/id6760091043
+- MyBoaty — Help Your Child Know Jesus: Gently narrated Bible stories where your child hears their own name, ending with a verse and a prayer. App Store: https://apps.apple.com/app/id6834279886
+- Bible Tracker — Reading Habit & Focus Timer: Read the Bible one book at a time: pick a book, set your pace, and check off each chapter. Coming soon.
+
+## Languages
+
+The website is the same page in nine languages:
+
+- English: https://sfa.vision/
+- 简体中文: https://sfa.vision/zh-hans/
+- 繁體中文: https://sfa.vision/zh-hant/
+- 日本語: https://sfa.vision/ja/
+- 한국어: https://sfa.vision/ko/
+- Deutsch: https://sfa.vision/de/
+- Français: https://sfa.vision/fr/
+- Español: https://sfa.vision/es/
+- Italiano: https://sfa.vision/it/
+
+## Contact
+
+- hello@sfa.vision

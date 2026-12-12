@@ -12,6 +12,13 @@
  * Elements marked data-i18n take their text from the table below; data-i18n-alt
  * sets an image's alt text, data-i18n-aria a label read out by screen readers.
  * English is read from the page itself, so English copy lives only in the HTML.
+ *
+ * Each language also has a page of its own, already written in that language
+ * (sfa.vision/zh-hans/, /ja/ ...), made by tools/build.mjs so that search engines
+ * and AI crawlers, which mostly don't run scripts, can read every language.
+ * Those pages carry the English words in <script id="i18n-en">. The language
+ * menu is a list of real links to them; picking one swaps the words in place
+ * and moves the address to that language's page, without reloading.
  */
 (function () {
   'use strict';
@@ -255,14 +262,42 @@
   var nameOf = {};
   LANGS.forEach(function (l) { nameOf[l.code] = l.name; });
 
+  // Each language's own page: English at the root, the others under their code.
+  function pathOf(code) { return code === 'en' ? '/' : '/' + code.toLowerCase() + '/'; }
+  function langOfPath(path) {
+    var seg = String(path || '/').split('/')[1] || '';
+    for (var i = 0; i < codes.length; i++) if (codes[i].toLowerCase() === seg.toLowerCase() && codes[i] !== 'en') return codes[i];
+    return 'en';
+  }
+  // Only pages written for this (they have data-page-lang) move the address.
+  var ownPage = root.hasAttribute('data-page-lang');
+
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function tidy(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
-  // English, read once from the page before anything is changed.
+  // English: from <script id="i18n-en"> on the other languages' pages, otherwise
+  // read once from the page itself before anything is changed.
   var EN = { 'lang': 'Language', 'theme': 'Theme', 'light': 'Light', 'dark': 'Dark', 'system': 'System' };
-  each('[data-i18n]', function (el) { EN[el.getAttribute('data-i18n')] = tidy(el.textContent); });
-  each('[data-i18n-alt]', function (el) { EN[el.getAttribute('data-i18n-alt')] = el.getAttribute('alt') || ''; });
-  each('[data-i18n-aria]', function (el) { EN[el.getAttribute('data-i18n-aria')] = el.getAttribute('aria-label') || ''; });
+  var enJson = document.getElementById('i18n-en'), enOk = false;
+  if (enJson) {
+    try {
+      var o = JSON.parse(enJson.textContent);
+      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) EN[k] = o[k];
+      enOk = true;
+    } catch (e) {}
+  }
+  if (!enOk) {
+    each('[data-i18n]', function (el) { EN[el.getAttribute('data-i18n')] = tidy(el.textContent); });
+    each('[data-i18n-alt]', function (el) { EN[el.getAttribute('data-i18n-alt')] = el.getAttribute('alt') || ''; });
+    each('[data-i18n-aria]', function (el) { EN[el.getAttribute('data-i18n-aria')] = el.getAttribute('aria-label') || ''; });
+  }
+
+  // The tab title and the search description, made from the page's own words
+  // (tools/build.mjs writes the same into each page's <head>).
+  var BRAND = 'See From Afar Vision';
+  var CJK = { 'zh-Hans': 1, 'zh-Hant': 1, 'ja': 1, 'ko': 0 };
+  function titleOf(lang) { return BRAND + ' — ' + word(lang, 'tag').replace(/[.。．!！]+$/, ''); }
+  function descOf(lang) { return word(lang, 'intro') + (CJK[lang] ? '' : ' ') + word(lang, 'loc'); }
 
   function word(lang, key) {
     var t = T[lang];
@@ -287,37 +322,48 @@
     var opts = kind === 'theme' ? THEMES : codes;
     var m = { kind: kind, box: box, btn: btn, list: list, opts: opts, items: [], texts: [] };
     opts.forEach(function (code) {
-      var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pref-item';
-      if (kind === 'lang') {
-        b.lang = code;
-        b.textContent = nameOf[code];
-      } else {
-        // the same sun / moon / screen drawing as on the button, a little smaller
-        var label = document.createElement('span');
-        label.className = 'pref-item-label';
-        var ico = btn.querySelector('.ti-' + code + ' svg');
-        if (ico) {
-          ico = ico.cloneNode(true);
-          ico.setAttribute('width', '16');
-          ico.setAttribute('height', '16');
-          label.appendChild(ico);
+      // Languages are real links already in the page (/zh-hans/ and so on), so
+      // search engines can follow them; the theme choices are buttons made here.
+      var b = kind === 'lang' ? list.querySelector('.pref-item[hreflang="' + code + '"]') : null;
+      if (!b) {
+        var li = document.createElement('li');
+        if (kind === 'lang') {
+          b = document.createElement('a');
+          b.href = pathOf(code);
+          b.setAttribute('hreflang', code);
+          b.lang = code;
+          b.textContent = nameOf[code];
+        } else {
+          b = document.createElement('button');
+          b.type = 'button';
+          // the same sun / moon / screen drawing as on the button, a little smaller
+          var label = document.createElement('span');
+          label.className = 'pref-item-label';
+          var ico = btn.querySelector('.ti-' + code + ' svg');
+          if (ico) {
+            ico = ico.cloneNode(true);
+            ico.setAttribute('width', '16');
+            ico.setAttribute('height', '16');
+            label.appendChild(ico);
+          }
+          var text = document.createElement('span');
+          label.appendChild(text);
+          b.appendChild(label);
+          m.texts.push(text);
         }
-        var text = document.createElement('span');
-        label.appendChild(text);
-        b.appendChild(label);
-        m.texts.push(text);
+        b.className = 'pref-item';
+        li.appendChild(b);
+        list.appendChild(li);
       }
       b.addEventListener('click', function (e) {
+        // A language opened in a new tab or window is left to the browser.
+        if (kind === 'lang' && (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+        e.preventDefault();
         // Picked with the keyboard (Enter/Space, so no pointer): focus goes back to
         // the button. Picked with a tap or click: no focus ring left behind.
         var byKey = e.detail === 0;
         if (kind === 'theme') chooseTheme(code, m, byKey); else chooseLang(code, m, byKey);
       });
-      li.appendChild(b);
-      list.appendChild(li);
       m.items.push(b);
     });
     var items = m.items;
@@ -388,8 +434,30 @@
     each('[data-i18n]', function (el) { el.textContent = word(lang, el.getAttribute('data-i18n')); });
     each('[data-i18n-alt]', function (el) { el.setAttribute('alt', word(lang, el.getAttribute('data-i18n-alt'))); });
     each('[data-i18n-aria]', function (el) { el.setAttribute('aria-label', word(lang, el.getAttribute('data-i18n-aria'))); });
+    if (ownPage) {
+      document.title = titleOf(lang);
+      var md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute('content', descOf(lang));
+    }
     label();
     root.classList.remove('i18n-wait');
+  }
+
+  // The address shows the page of the language on screen: /zh-hans/ for 简体中文.
+  // A ?lang= link only sets the first view, so it is dropped once used.
+  function addressFor(lang) {
+    var u;
+    try { u = new URL(window.location.href); } catch (e) { return null; }
+    u.searchParams.delete('lang');
+    return pathOf(lang) + u.search + u.hash;
+  }
+  function moveAddress(lang, push) {
+    if (!ownPage || !window.history || !history.replaceState) return;
+    var to = addressFor(lang);
+    if (!to) return;
+    var now = location.pathname + location.search + location.hash;
+    if (to === now) return;
+    try { push ? history.pushState({ lang: lang }, '', to) : history.replaceState({ lang: lang }, '', to); } catch (e) {}
   }
 
   function applyTheme(t) {
@@ -406,11 +474,7 @@
 
   function chooseLang(lang, m, byKey) {
     try { window.localStorage.setItem(KEY, lang); } catch (e) {}
-    // A ?lang= link only sets the first view; after a choice, drop it from the address.
-    try {
-      var u = new URL(window.location.href);
-      if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); }
-    } catch (e) {}
+    moveAddress(lang, lang !== root.lang);
     apply(lang);
     close(m, byKey);
   }
@@ -431,4 +495,9 @@
 
   applyTheme(themeNow());
   apply(root.lang);
+  moveAddress(root.lang, false);
+  // Back and Forward step between the languages picked here.
+  window.addEventListener('popstate', function () {
+    if (ownPage) apply(langOfPath(location.pathname));
+  });
 })();
